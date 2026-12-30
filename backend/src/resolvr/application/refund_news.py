@@ -6,7 +6,7 @@ from uuid import uuid4
 from resolvr.application.fixed_messages import FixedMessage, fixed_text
 from resolvr.application.hand_over import Handover, hand_over
 from resolvr.application.ports.unit_of_work import Actor, UnitOfWork
-from resolvr.domain.conversation import Author, Reply
+from resolvr.domain.conversation import Author, HandoverReason, Reply
 from resolvr.domain.money import money_text
 from resolvr.domain.refund import Refund, RefundStatus
 
@@ -34,4 +34,4 @@ async def tell_customer(
     await work.conversations.add_message(uuid4(), conversation.id, Author.SYSTEM, Reply(words))
     if status is RefundStatus.FAILED:
         summary = f"The payment provider refused refund {refund.id}."
-        await hand_over(work, conversation, Handover("refund_failed", summary), actor)
+        await hand_over(work, conversation, Handover(HandoverReason.REFUND_FAILED, summary), actor)

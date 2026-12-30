@@ -24,7 +24,9 @@ async def test_a_tab_follows_a_run(engine: AsyncEngine) -> None:
     assert [(update.kind, update.value) for update in heard] == [
         ("changed", ""),  # the customer's message
         ("changed", ""),  # the run began
+        ("thinking", ""),
         ("tool", "list_orders"),
+        ("thinking", ""),
         ("text", "Line one\nline two"),
         ("changed", ""),  # the reply is stored
     ]

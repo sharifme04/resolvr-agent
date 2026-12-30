@@ -7,9 +7,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel
 
-from resolvr.api.conversation_views import ConversationView
+from resolvr.api.conversation_views import ConversationView, NewMessage
 from resolvr.api.live_stream import event_stream
 from resolvr.api.problem_details import ProblemDetails, ProblemError
 from resolvr.api.session import CurrentSandbox
@@ -22,7 +22,6 @@ from resolvr.application.send_message import (
     send_customer_message,
 )
 from resolvr.application.start_conversation import start_conversation
-from resolvr.domain.limits import MESSAGE_MAX_CHARS
 
 PROBLEM_STATUS: Final = {
     MessageProblem.CONVERSATION_NOT_FOUND: HTTPStatus.NOT_FOUND,
@@ -49,13 +48,6 @@ class NewConversation(BaseModel):
 
 class StartedConversation(BaseModel):
     id: UUID
-
-
-class NewMessage(BaseModel):
-    id: UUID
-    body: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MESSAGE_MAX_CHARS)
-    ]
 
 
 @router.post("", status_code=HTTPStatus.CREATED)
@@ -97,8 +89,8 @@ async def send_message(
 async def listen(
     conversation_id: UUID, request: Request, sandbox: CurrentSandbox, reader: Reader
 ) -> StreamingResponse:
-    """Server-sent events: `text`, `tool` and `changed`."""
+    """Server-sent events: `thinking`, `text`, `tool` and `changed`."""
     await read(conversation_id, sandbox, reader)
     events: AsyncGenerator[str] = event_stream(request.app.state.live_updates, conversation_id)
-    headers = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+    headers = {"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"}
     return StreamingResponse(events, media_type="text/event-stream", headers=headers)

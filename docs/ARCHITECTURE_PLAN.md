@@ -284,13 +284,13 @@ Base path `/v1`. Errors are `application/problem+json` with a stable `code`.
 | `POST /conversations` | Start a conversation as a customer |
 | `GET /conversations/{id}` | Conversation with its messages |
 | `POST /conversations/{id}/messages` | Send a message; the client supplies its id, so a retry is safe |
-| `GET /conversations/{id}/events` | SSE: `text`, `tool`, and `changed` (read the conversation again) |
-| `GET /staff/conversations` | Inbox, filtered by status |
+| `GET /conversations/{id}/events` | SSE: `thinking`, `text`, `tool`, and `changed` (read the conversation again) |
+| `GET /staff/conversations` | Inbox: who waits for a person comes first |
 | `POST /staff/conversations/{id}/messages` | Staff reply |
 | `POST /staff/conversations/{id}/status` | Take over, return to agent, close |
 | `GET /staff/approvals` | Approval queue |
 | `POST /staff/approvals/{id}/decision` | Approve or reject |
-| `GET /staff/runs/{id}` | Steps, cost and timing of a run |
+| `GET /staff/conversations/{id}/runs` | The agent's runs with steps, cost and timing |
 | `GET /staff/metrics` | Resolution, hand-over, cost, time |
 | `GET /health/live`, `GET /health/ready` | Health checks |
 

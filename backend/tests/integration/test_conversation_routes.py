@@ -61,3 +61,25 @@ async def test_an_unknown_customer_starts_nothing(client: AsyncClient, path: str
     body = {"customer_id": str(uuid4())}
     refused = await client.post("/v1/conversations", json=body)
     assert (refused.status_code, refused.json()["code"]) == (404, "CUSTOMER_NOT_FOUND")
+
+
+async def test_staff_answer_over_http(client: AsyncClient, path: str) -> None:
+    staff = path.replace("/v1/", "/v1/staff/")
+    message = {"id": str(uuid4()), "body": "How can I help?"}
+    refused = await client.post(f"{staff}/messages", json=message)
+    assert (refused.status_code, refused.json()["code"]) == (409, "CONVERSATION_NOT_WITH_STAFF")
+    taken = await client.post(f"{staff}/status", json={"status": "with_staff"})
+    assert taken.status_code == 202
+    assert (await client.post(f"{staff}/messages", json=message)).status_code == 202
+    [entry] = (await client.get("/v1/staff/conversations")).json()["items"]
+    assert (entry["last_message"], entry["status"]) == ("How can I help?", "with_staff")
+    assert (await client.get(f"{staff}/runs")).json() == {"items": []}
+    assert (await client.get("/v1/staff/metrics")).json()["conversations"] == 0
+
+
+async def test_br_15_staff_of_another_sandbox_find_nothing(client: AsyncClient, path: str) -> None:
+    staff = path.replace("/v1/", "/v1/staff/")
+    await client.post("/v1/sandboxes")
+    assert (await client.get("/v1/staff/conversations")).json() == {"items": []}
+    taken = await client.post(f"{staff}/status", json={"status": "with_staff"})
+    assert taken.status_code == 404

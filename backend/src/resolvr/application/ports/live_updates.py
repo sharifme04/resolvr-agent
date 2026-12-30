@@ -8,6 +8,10 @@ from uuid import UUID
 
 
 class LiveUpdates(Protocol):
+    async def model_started(self, conversation_id: UUID) -> None:
+        """A new answer begins. Text that was heard before it is no longer valid."""
+        ...
+
     async def text_written(self, conversation_id: UUID, text: str) -> None: ...
 
     async def tool_started(self, conversation_id: UUID, tool_name: str) -> None: ...

@@ -8,6 +8,8 @@ from resolvr.domain.shop import Language
 
 class FixedMessage(StrEnum):
     HANDED_OVER = "handed_over"
+    AGENT_CONTINUES = "agent_continues"
+    CLOSED = "closed"
     REFUND_PAID = "refund_paid"
     REFUND_REJECTED = "refund_rejected"
     REFUND_FAILED = "refund_failed"
@@ -19,6 +21,17 @@ _TEXTS: Final = {
         "this chat.",
         Language.GERMAN: "Ab hier übernimmt ein Mitarbeiter und antwortet Ihnen in diesem Chat.",
         Language.BANGLA: "এখান থেকে আমাদের একজন কর্মী দায়িত্ব নিচ্ছেন। তিনি এই চ্যাটেই আপনাকে উত্তর দেবেন।",
+    },
+    FixedMessage.AGENT_CONTINUES: {
+        Language.ENGLISH: "Our assistant continues from here.",
+        Language.GERMAN: "Ab hier übernimmt wieder unser Assistent.",
+        Language.BANGLA: "এখান থেকে আমাদের সহকারী আবার উত্তর দেবে।",
+    },
+    FixedMessage.CLOSED: {
+        Language.ENGLISH: "This conversation is closed. Start a new one if you need more help.",
+        Language.GERMAN: "Dieses Gespräch ist beendet. Wenn Sie noch etwas brauchen, beginnen Sie "
+        "bitte ein neues.",
+        Language.BANGLA: "এই কথোপকথন শেষ হয়েছে। আরও সাহায্য লাগলে নতুন করে শুরু করুন।",
     },
     FixedMessage.REFUND_PAID: {
         Language.ENGLISH: "Your refund of {amount} for order {order} has been paid.",

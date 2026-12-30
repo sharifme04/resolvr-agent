@@ -6,6 +6,7 @@ from typing import Protocol
 from uuid import UUID
 
 from resolvr.domain.conversation import Author, ConversationStatus
+from resolvr.domain.refund import RefundStatus
 from resolvr.domain.shop import Language
 
 
@@ -26,6 +27,15 @@ class ReadMessage:
 
 
 @dataclass(frozen=True, slots=True)
+class ReadRefund:
+    id: UUID
+    order_number: str
+    amount_minor: int
+    currency: str
+    status: RefundStatus
+
+
+@dataclass(frozen=True, slots=True)
 class ReadConversation:
     id: UUID
     customer_name: str
@@ -33,6 +43,7 @@ class ReadConversation:
     status: ConversationStatus
     is_agent_working: bool
     messages: tuple[ReadMessage, ...]
+    refunds: tuple[ReadRefund, ...]
 
 
 class ConversationReader(Protocol):

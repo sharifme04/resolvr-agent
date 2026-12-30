@@ -5,12 +5,18 @@ from uuid import uuid4
 
 from resolvr.application.fixed_messages import FixedMessage, fixed_text
 from resolvr.application.ports.unit_of_work import Actor, UnitOfWork
-from resolvr.domain.conversation import Author, Conversation, ConversationStatus, Reply
+from resolvr.domain.conversation import (
+    Author,
+    Conversation,
+    ConversationStatus,
+    HandoverReason,
+    Reply,
+)
 
 
 @dataclass(frozen=True, slots=True)
 class Handover:
-    reason: str
+    reason: HandoverReason
     summary: str
 
 

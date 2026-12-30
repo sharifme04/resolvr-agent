@@ -13,6 +13,7 @@ from resolvr.api import (
     customer_routes,
     health_routes,
     sandbox_routes,
+    staff_routes,
 )
 from resolvr.api.background import build_job_handlers
 from resolvr.api.origin_check import require_own_origin
@@ -28,6 +29,7 @@ ROUTE_GROUPS: Final = (
     sandbox_routes,
     customer_routes,
     conversation_routes,
+    staff_routes,
     approval_routes,
 )
 

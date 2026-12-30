@@ -14,7 +14,7 @@ QUEUE_SIZE: Final = 1_000
 
 @dataclass(frozen=True, slots=True)
 class LiveUpdate:
-    kind: Literal["text", "tool", "changed"]
+    kind: Literal["thinking", "text", "tool", "changed"]
     value: str = ""
 
 
@@ -35,6 +35,9 @@ class LiveUpdateHub:
 
     def has_listeners(self, conversation_id: UUID) -> bool:
         return conversation_id in self._listeners
+
+    async def model_started(self, conversation_id: UUID) -> None:
+        self._send(conversation_id, LiveUpdate("thinking"))
 
     async def text_written(self, conversation_id: UUID, text: str) -> None:
         self._send(conversation_id, LiveUpdate("text", text))

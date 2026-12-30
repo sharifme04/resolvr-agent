@@ -8,11 +8,14 @@ from fastapi import Cookie, Depends, Request, Response
 from resolvr.api.problem_details import ProblemError
 from resolvr.api.stores import sandbox_store
 from resolvr.application.ports.sandbox_store import SandboxStore
+from resolvr.application.ports.unit_of_work import Actor, ActorKind
 from resolvr.application.sandbox_session import OpenedSandbox, find_session_sandbox
 from resolvr.domain.limits import SANDBOX_TTL
 from resolvr.domain.sandbox import Sandbox
 
 SESSION_COOKIE: Final = "resolvr_session"
+# The demo has no staff accounts: the visitor plays this one (plan §10).
+DEMO_STAFF: Final = Actor(ActorKind.STAFF, "demo_staff")
 
 
 async def current_sandbox(

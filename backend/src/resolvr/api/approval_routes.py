@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 
 from resolvr.api.problem_details import ProblemDetails, ProblemError
-from resolvr.api.session import CurrentSandbox
+from resolvr.api.session import DEMO_STAFF, CurrentSandbox
 from resolvr.api.stores import approval_queue, open_unit_of_work
 from resolvr.application.decide_approval import (
     Decision,
@@ -18,12 +18,10 @@ from resolvr.application.decide_approval import (
     decide_approval,
 )
 from resolvr.application.ports.approval_queue import ApprovalQueue
-from resolvr.application.ports.unit_of_work import Actor, ActorKind, OpenUnitOfWork
+from resolvr.application.ports.unit_of_work import OpenUnitOfWork
 from resolvr.domain.refund import ApprovalCause, RefundStatus
 
 NOTE_MAX_CHARS: Final = 500
-# The demo has no staff accounts: the visitor plays this one (plan §10).
-DEMO_STAFF: Final = Actor(ActorKind.STAFF, "demo_staff")
 
 router = APIRouter(
     prefix="/staff/approvals",

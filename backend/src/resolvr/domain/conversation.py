@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from decimal import Decimal
 from enum import StrEnum
+from typing import Final
 from uuid import UUID
 
 from resolvr.domain.limits import (
@@ -34,6 +35,33 @@ class RunStatus(StrEnum):
     SUCCEEDED = "succeeded"
     HANDED_OVER = "handed_over"
     FAILED = "failed"
+
+
+class HandoverReason(StrEnum):
+    """Why a person has the conversation."""
+
+    CUSTOMER_ASKED = "customer_asked"
+    STAFF_TASK = "staff_task"
+    UNCLEAR = "unclear"
+    POLICY_UNKNOWN = "policy_unknown"
+    COMPLAINT = "complaint"
+    RUN_LIMIT = "run_limit"
+    MODEL_UNAVAILABLE = "model_unavailable"
+    MODEL_REFUSED = "model_refused"
+    INTERNAL_ERROR = "internal_error"
+    REFUND_FAILED = "refund_failed"
+    STAFF_TOOK_OVER = "staff_took_over"
+
+
+_NEXT_STATUSES: Final = {
+    ConversationStatus.WITH_AGENT: {ConversationStatus.WITH_STAFF, ConversationStatus.CLOSED},
+    ConversationStatus.WITH_STAFF: {ConversationStatus.WITH_AGENT, ConversationStatus.CLOSED},
+    ConversationStatus.CLOSED: frozenset[ConversationStatus](),
+}
+
+
+def can_change_status(current: ConversationStatus, wanted: ConversationStatus) -> bool:
+    return wanted in _NEXT_STATUSES[current]
 
 
 @dataclass(frozen=True, slots=True)

@@ -156,6 +156,13 @@
             "title": "Messages",
             "type": "array"
           },
+          "refunds": {
+            "items": {
+              "$ref": "#/components/schemas/RefundView"
+            },
+            "title": "Refunds",
+            "type": "array"
+          },
           "status": {
             "$ref": "#/components/schemas/ConversationStatus"
           }
@@ -166,7 +173,8 @@
           "language",
           "status",
           "is_agent_working",
-          "messages"
+          "messages",
+          "refunds"
         ],
         "title": "ConversationView",
         "type": "object"
@@ -261,6 +269,24 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HandoverReason": {
+        "description": "Why a person has the conversation.",
+        "enum": [
+          "customer_asked",
+          "staff_task",
+          "unclear",
+          "policy_unknown",
+          "complaint",
+          "run_limit",
+          "model_unavailable",
+          "model_refused",
+          "internal_error",
+          "refund_failed",
+          "staff_took_over"
+        ],
+        "title": "HandoverReason",
+        "type": "string"
+      },
       "HealthStatus": {
         "properties": {
           "status": {
@@ -271,6 +297,72 @@
           }
         },
         "title": "HealthStatus",
+        "type": "object"
+      },
+      "InboxEntryView": {
+        "properties": {
+          "customer_name": {
+            "title": "Customer Name",
+            "type": "string"
+          },
+          "handover_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HandoverReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handover_summary": {
+            "title": "Handover Summary",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_message": {
+            "title": "Last Message",
+            "type": "string"
+          },
+          "last_message_at": {
+            "format": "date-time",
+            "title": "Last Message At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          }
+        },
+        "required": [
+          "id",
+          "customer_name",
+          "status",
+          "handover_reason",
+          "handover_summary",
+          "last_message",
+          "last_message_at"
+        ],
+        "title": "InboxEntryView",
+        "type": "object"
+      },
+      "InboxView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InboxEntryView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InboxView",
         "type": "object"
       },
       "Language": {
@@ -317,6 +409,46 @@
           "sources"
         ],
         "title": "MessageView",
+        "type": "object"
+      },
+      "MetricsView": {
+        "properties": {
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "handed_over": {
+            "title": "Handed Over",
+            "type": "integer"
+          },
+          "median_run_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Run Seconds"
+          },
+          "resolved_by_agent": {
+            "title": "Resolved By Agent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "conversations",
+          "resolved_by_agent",
+          "handed_over",
+          "cost_usd",
+          "median_run_seconds"
+        ],
+        "title": "MetricsView",
         "type": "object"
       },
       "NewConversation": {
@@ -389,6 +521,142 @@
         "title": "RefundStatus",
         "type": "string"
       },
+      "RefundView": {
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "order_number": {
+            "title": "Order Number",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RefundStatus"
+          }
+        },
+        "required": [
+          "id",
+          "order_number",
+          "amount_minor",
+          "currency",
+          "status"
+        ],
+        "title": "RefundView",
+        "type": "object"
+      },
+      "RunList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RunList",
+        "type": "object"
+      },
+      "RunStatus": {
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "handed_over",
+          "failed"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      },
+      "RunView": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepView"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "outcome",
+          "model",
+          "started_at",
+          "finished_at",
+          "steps"
+        ],
+        "title": "RunView",
+        "type": "object"
+      },
       "SandboxView": {
         "properties": {
           "expires_at": {
@@ -438,6 +706,80 @@
           "id"
         ],
         "title": "StartedConversation",
+        "type": "object"
+      },
+      "StatusChange": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusChange",
+        "type": "object"
+      },
+      "StepKind": {
+        "enum": [
+          "model",
+          "tool"
+        ],
+        "title": "StepKind",
+        "type": "string"
+      },
+      "StepView": {
+        "properties": {
+          "cached_tokens": {
+            "title": "Cached Tokens",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StepKind"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "tool_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Name"
+          }
+        },
+        "required": [
+          "kind",
+          "tool_name",
+          "outcome",
+          "duration_ms",
+          "input_tokens",
+          "cached_tokens",
+          "output_tokens",
+          "cost_usd"
+        ],
+        "title": "StepView",
         "type": "object"
       },
       "ValidationError": {
@@ -648,7 +990,7 @@
     },
     "/v1/conversations/{conversation_id}/events": {
       "get": {
-        "description": "Server-sent events: `text`, `tool` and `changed`.",
+        "description": "Server-sent events: `thinking`, `text`, `tool` and `changed`.",
         "operationId": "listen_v1_conversations__conversation_id__events_get",
         "parameters": [
           {
@@ -1121,6 +1463,388 @@
           }
         },
         "summary": "Decide",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/v1/staff/conversations": {
+      "get": {
+        "operationId": "list_conversations_v1_staff_conversations_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "resolvr_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resolvr Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Conversations",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/v1/staff/conversations/{conversation_id}/messages": {
+      "post": {
+        "operationId": "reply_v1_staff_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "resolvr_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resolvr Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMessage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reply",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/v1/staff/conversations/{conversation_id}/runs": {
+      "get": {
+        "description": "Newest first. Empty for an unknown conversation.",
+        "operationId": "list_runs_v1_staff_conversations__conversation_id__runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "resolvr_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resolvr Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Runs",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/v1/staff/conversations/{conversation_id}/status": {
+      "post": {
+        "operationId": "change_status_v1_staff_conversations__conversation_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "resolvr_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resolvr Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Status",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/v1/staff/metrics": {
+      "get": {
+        "operationId": "read_metrics_v1_staff_metrics_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "resolvr_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resolvr Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Metrics",
         "tags": [
           "staff"
         ]

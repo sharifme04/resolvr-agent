@@ -9,8 +9,10 @@ from resolvr.application.ports.conversation_reader import (
     PolicySource,
     ReadConversation,
     ReadMessage,
+    ReadRefund,
 )
 from resolvr.domain.conversation import Author, ConversationStatus
+from resolvr.domain.refund import RefundStatus
 from resolvr.domain.shop import Language
 from resolvr.infrastructure.database.sandbox_transaction import sandbox_transaction
 
@@ -37,6 +39,14 @@ _READ_MESSAGES = text("""
 """)
 
 
+_READ_REFUNDS = text("""
+    SELECT refunds.id, orders.number, amount_minor, refunds.currency, refunds.status
+    FROM refunds JOIN orders ON orders.id = refunds.order_id
+    WHERE refunds.sandbox_id = :sandbox_id AND conversation_id = :id
+    ORDER BY refunds.created_at
+""")
+
+
 class PostgresConversationReader:
     def __init__(self, engine: AsyncEngine) -> None:
         self._engine = engine
@@ -58,6 +68,12 @@ class PostgresConversationReader:
                 )
                 for row in rows
             )
+            refunds = tuple(
+                ReadRefund(
+                    row.id, row.number, row.amount_minor, row.currency, RefundStatus(row.status)
+                )
+                for row in await connection.execute(_READ_REFUNDS, values)
+            )
         return ReadConversation(
             id=found.id,
             customer_name=found.name,
@@ -65,4 +81,5 @@ class PostgresConversationReader:
             status=ConversationStatus(found.status),
             is_agent_working=found.is_agent_working,
             messages=messages,
+            refunds=refunds,
         )

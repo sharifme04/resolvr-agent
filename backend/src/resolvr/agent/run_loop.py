@@ -33,12 +33,14 @@ from resolvr.application.ports.language_model import (
 )
 from resolvr.application.ports.live_updates import LiveUpdates
 from resolvr.application.ports.unit_of_work import OpenUnitOfWork
-from resolvr.domain.conversation import RunUse
+from resolvr.domain.conversation import HandoverReason, RunUse
 
-LIMIT_REACHED = Handover("run_limit", "The agent reached its limit before it could finish.")
-MODEL_UNAVAILABLE = Handover("model_unavailable", "The language model could not be reached.")
-MODEL_REFUSED = Handover("model_refused", "The language model declined to answer.")
-INTERNAL_ERROR = Handover("internal_error", "The agent failed several times in a row.")
+LIMIT_REACHED = Handover(
+    HandoverReason.RUN_LIMIT, "The agent reached its limit before it could finish."
+)
+MODEL_UNAVAILABLE = Handover(HandoverReason.MODEL_UNAVAILABLE, "The model could not be reached.")
+MODEL_REFUSED = Handover(HandoverReason.MODEL_REFUSED, "The language model declined to answer.")
+INTERNAL_ERROR = Handover(HandoverReason.INTERNAL_ERROR, "The agent failed several times in a row.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +86,8 @@ class AgentRunner:
     async def _ask_model(
         self, run: ActiveRun, transcript: list[TranscriptEntry], use: RunUse
     ) -> ModelAnswer:
+        await self.live.model_started(run.conversation.id)
+
         async def hear_text(text: str) -> None:
             await self.live.text_written(run.conversation.id, text)
 
