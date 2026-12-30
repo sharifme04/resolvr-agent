@@ -76,6 +76,17 @@ async def test_a_closed_conversation_stays_closed(
     assert await chat.write("Hello?") == "CONVERSATION_CLOSED"
 
 
+async def test_a_refund_that_staff_decide_is_not_the_agents_alone(engine: AsyncEngine) -> None:
+    order = sample_order(paid_minor=890_000)
+    lines = [{"line": 1, "quantity": 1}]
+    asked = {"order_number": order.number, "lines": lines, "reason": "It is broken"}
+    model = ScriptedModel(calls(("request_refund", asked)), says("A colleague will check."))
+    chat = await open_chat(await open_shop(engine, order), model)
+    await chat.ask("It is broken")
+    metrics = await PostgresStaffReader(engine).metrics(chat.shop.sandbox_id)
+    assert (metrics.conversations, metrics.resolved_by_agent, metrics.handed_over) == (1, 0, 0)
+
+
 async def test_the_inbox_runs_and_numbers(engine: AsyncEngine) -> None:
     hand_over = ("hand_over", {"reason": "complaint", "summary": "The customer is angry."})
     model = ScriptedModel(says("Hello!"), calls(hand_over))

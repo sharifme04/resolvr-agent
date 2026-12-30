@@ -4,7 +4,9 @@ import nextTypescript from "eslint-config-next/typescript";
 const LIMITS = { functionLines: 40, depth: 3, parameters: 4 };
 
 const config = [
-  { ignores: [".next/**", "next-env.d.ts", "src/lib/api/schema.d.ts"] },
+  {
+    ignores: [".next/**", "test-results/**", "next-env.d.ts", "src/lib/api/schema.d.ts"],
+  },
   ...nextVitals,
   ...nextTypescript,
   {

@@ -5,6 +5,7 @@
 #   scripts/check.sh backend    format, lint, types, layers, tests (needs the database)
 #   scripts/check.sh web        format, lint, types, tests, build
 #   scripts/check.sh contract   the web's API types match the backend
+#   scripts/check.sh browser    the main flows in a real browser (needs the web part's build)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -33,7 +34,14 @@ web() {
   pnpm types
   pnpm lint
   pnpm test
-  pnpm build
+  # The address of the backend is fixed at build time; this one belongs to the browser tests.
+  RESOLVR_API_ORIGIN=http://127.0.0.1:8100 pnpm build
+}
+
+browser() {
+  (cd backend && uv run alembic upgrade head)
+  cd web
+  pnpm test:browser
 }
 
 contract() {
@@ -56,7 +64,9 @@ everything() {
     (if scripts/check.sh "$part" >"$logs/$part" 2>&1; then echo ok; else echo failed; fi >"$logs/$part.result") &
   done
   wait
-  for part in rules backend web contract; do
+  # After the others: it runs what the web part has built.
+  (if scripts/check.sh browser >"$logs/browser" 2>&1; then echo ok; else echo failed; fi >"$logs/browser.result")
+  for part in rules backend web contract browser; do
     if [[ $(<"$logs/$part.result") == ok ]]; then
       echo "✓ $part"
     else
@@ -70,9 +80,9 @@ everything() {
 
 case "${1:-all}" in
   all) everything ;;
-  rules | backend | web | contract) "$1" ;;
+  rules | backend | web | contract | browser) "$1" ;;
   *)
-    echo "usage: scripts/check.sh [rules|backend|web|contract]" >&2
+    echo "usage: scripts/check.sh [rules|backend|web|contract|browser]" >&2
     exit 2
     ;;
 esac

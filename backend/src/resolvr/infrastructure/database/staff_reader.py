@@ -41,14 +41,18 @@ _METRICS = text("""
     WITH counted AS (
         SELECT handover_reason IS NOT NULL AS is_handed_over,
                EXISTS (SELECT FROM messages WHERE conversation_id = conversations.id
-                       AND author = 'agent') AS is_answered
+                       AND author = 'agent') AS is_answered,
+               EXISTS (SELECT FROM refunds JOIN approvals ON refund_id = refunds.id
+                       WHERE conversation_id = conversations.id) AS is_decided_by_staff
         FROM conversations
         WHERE sandbox_id = :sandbox_id
           AND EXISTS (SELECT FROM messages WHERE conversation_id = conversations.id
                       AND author = 'customer')
     )
     SELECT count(*) AS conversations,
-           count(*) FILTER (WHERE is_answered AND NOT is_handed_over) AS resolved_by_agent,
+           count(*) FILTER (
+               WHERE is_answered AND NOT is_handed_over AND NOT is_decided_by_staff
+           ) AS resolved_by_agent,
            count(*) FILTER (WHERE is_handed_over) AS handed_over,
            (SELECT coalesce(sum(cost_usd), 0) FROM run_steps
             WHERE sandbox_id = :sandbox_id) AS cost_usd,

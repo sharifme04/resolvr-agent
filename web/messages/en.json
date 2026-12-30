@@ -6,7 +6,11 @@
   "start": {
     "heading": "Customer support that gets things done",
     "introduction": "Resolvr finds the order, reads the shop's policy and acts. Large refunds wait for a person to approve them.",
-    "stage": "This project is being built. The demo shop opens in a later version."
+    "open": "Open a demo shop",
+    "openAgain": "Open a new shop",
+    "privacy": "Everything in the shop is invented and is deleted after 24 hours. Please do not type real personal details: messages are sent to an AI provider.",
+    "choose": "Write as one of these customers",
+    "both": "You can also play the staff: open the inbox and the approvals in the menu."
   },
   "server": {
     "label": "Server",
@@ -26,5 +30,134 @@
     "retry": "Try again",
     "notFound": "This page does not exist",
     "home": "Go to the start page"
+  },
+  "nav": {
+    "label": "Main",
+    "start": "Start",
+    "inbox": "Inbox",
+    "approvals": "Approvals",
+    "numbers": "Numbers"
+  },
+  "chat": {
+    "heading": "Chat as {name}",
+    "empty": "Ask something, for example:",
+    "examples": {
+      "order": "What did I order, and where is it?",
+      "broken": "My last order arrived broken. I want my money back.",
+      "policy": "How long do I have to ask for a refund?",
+      "person": "I want to talk to a person."
+    },
+    "messages": "Messages",
+    "author": {
+      "customer": "Customer",
+      "agent": "AI assistant",
+      "staff": "Staff",
+      "system": "Shop"
+    },
+    "sources": "From the shop's policy",
+    "write": "Your message",
+    "writeStaff": "Answer to the customer",
+    "send": "Send",
+    "sending": "Sending…",
+    "closed": "This conversation is closed.",
+    "takeOverFirst": "Take the conversation over to answer.",
+    "working": {
+      "thinking": "The assistant is thinking…",
+      "writing": "The assistant is writing…",
+      "list_orders": "Looking for the orders…",
+      "get_order": "Checking the order…",
+      "search_policies": "Reading the shop's policy…",
+      "request_refund": "Requesting the refund…",
+      "cancel_order": "Cancelling the order…",
+      "hand_over": "Calling a member of staff…"
+    }
+  },
+  "refund": {
+    "heading": "Refunds",
+    "order": "Order {number}",
+    "status": {
+      "awaiting_approval": "Waiting for staff",
+      "approved": "Approved, payment follows",
+      "rejected": "Not approved",
+      "sending": "Being paid",
+      "paid": "Paid",
+      "failed": "Payment failed"
+    }
+  },
+  "staff": {
+    "inbox": "Inbox",
+    "empty": "No conversations yet. Start one as a customer.",
+    "status": {
+      "with_agent": "With the assistant",
+      "with_staff": "Needs a person",
+      "closed": "Closed"
+    },
+    "takeOver": "Take over",
+    "giveBack": "Give back to the assistant",
+    "close": "Close",
+    "handover": "Why a person is needed",
+    "reason": {
+      "customer_asked": "The customer asked for a person.",
+      "staff_task": "Only staff can do this.",
+      "unclear": "The assistant could not find out what is needed.",
+      "policy_unknown": "The shop's policies do not answer this.",
+      "complaint": "The customer is not satisfied.",
+      "run_limit": "The assistant reached one of its limits.",
+      "model_unavailable": "The AI model could not be reached.",
+      "model_refused": "The AI model declined to answer.",
+      "internal_error": "The assistant failed several times.",
+      "refund_failed": "A refund could not be paid.",
+      "staff_took_over": "Staff took the conversation over."
+    }
+  },
+  "approvals": {
+    "heading": "Refunds that need approval",
+    "empty": "Nothing waits for a decision.",
+    "cause": {
+      "above_auto_limit": "Above the limit for automatic refunds",
+      "above_30_day_limit": "Too much refunded in the last 30 days"
+    },
+    "reason": "What the customer reported",
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "runs": {
+    "heading": "What the assistant did",
+    "empty": "The assistant has not worked on this yet.",
+    "status": {
+      "queued": "Waiting",
+      "running": "Working",
+      "succeeded": "Answered",
+      "handed_over": "Passed to a person",
+      "failed": "Failed"
+    },
+    "step": "Step",
+    "model": "AI model",
+    "result": "Result",
+    "time": "Time",
+    "tokens": "Tokens",
+    "cost": "Cost"
+  },
+  "numbers": {
+    "heading": "Numbers of this shop",
+    "conversations": "Conversations",
+    "resolved": "Handled by the assistant alone",
+    "handedOver": "Passed to a person",
+    "cost": "AI cost per conversation",
+    "time": "Usual time to an answer",
+    "none": "No data yet"
+  },
+  "problem": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "UNKNOWN": "That did not work. Check your connection and try again.",
+    "SESSION_REQUIRED": "There is no open demo shop. Open one on the start page.",
+    "CONVERSATION_NOT_FOUND": "This conversation does not exist in your shop.",
+    "CONVERSATION_CLOSED": "This conversation is closed.",
+    "MESSAGE_LIMIT_REACHED": "This demo shop has used all its messages. Open a new one on the start page.",
+    "CONVERSATION_NOT_WITH_STAFF": "Take the conversation over first.",
+    "STATUS_CHANGE_NOT_POSSIBLE": "Someone changed this conversation already.",
+    "ALREADY_DECIDED": "Someone decided this already.",
+    "APPROVAL_NOT_FOUND": "This approval no longer exists."
   }
 }

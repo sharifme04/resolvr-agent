@@ -4,6 +4,7 @@
 
   --color-page: light-dark(#ffffff, #101216);
   --color-surface: light-dark(#ffffff, #171a20);
+  --color-raised: light-dark(#f4f6f9, #1e222a);
   --color-text: light-dark(#16181d, #eceef2);
   --color-text-muted: light-dark(#565d6b, #a4abb8);
   --color-border: light-dark(#e2e5ea, #2c313b);
@@ -16,6 +17,7 @@
 
   --text-small: 0.875rem;
   --text-body: 1rem;
+  --text-section: 1.125rem;
   --text-heading: clamp(1.625rem, 1.3rem + 1.6vw, 2.25rem);
 
   --space-1: 0.25rem;
@@ -30,6 +32,7 @@
   --radius-card: 8px;
   --size-touch: 2.75rem;
   --width-content: 44rem;
+  --width-wide: 80rem;
 }
 
 :root[data-theme="light"] {

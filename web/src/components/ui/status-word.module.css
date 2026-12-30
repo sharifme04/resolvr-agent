@@ -1,0 +1,18 @@
+.calm,
+.good,
+.attention {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.calm {
+  color: var(--color-text-muted);
+}
+
+.good {
+  color: var(--color-success);
+}
+
+.attention {
+  color: var(--color-warning);
+}

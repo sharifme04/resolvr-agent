@@ -6,14 +6,15 @@ An AI customer support agent for an online shop. It resolves tickets with real
 actions (order lookup, refunds, cancellations), asks a person to approve the
 risky ones, and has its safety limits enforced in code and tested.
 
-**Status:** milestone M4 of 8. The API opens a private demo shop, and refunds work
+**Status:** milestone M5 of 8. The API opens a private demo shop, and refunds work
 from request to payment: limits, staff approval, retries and an audit trail. Tests
 prove the rules with parallel requests, lost payment answers and other visitors'
 data. The shop's policies can be searched in English, German and Bangla
 ([measured](backend/evals/retrieval/report.md)). The agent answers over the API, continues
 after a crash without acting twice, and goes silent when a person takes over. Its tests
-use a scripted model; how well it decides with a real one is not measured yet. The chat
-page is not built yet.
+use a scripted model; how well it decides with a real one is not measured yet. The web
+app has the customer's chat, the staff's inbox and approvals, and shows each step the
+agent took. There is no public demo yet.
 
 - [Architecture plan](docs/ARCHITECTURE_PLAN.md): what is built, and why
 - [Engineering guidelines](docs/ENGINEERING_GUIDELINES.md): how the code is written
@@ -49,14 +50,17 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://127.0.0.1:3000>. The page should say that the server is working.
+Open <http://127.0.0.1:3000>, open a demo shop and write as one of its customers. Without
+an API key everything works except the agent, which then passes each chat to staff.
 
 ## Check it
 
 ```bash
 scripts/check.sh            # everything
-scripts/check.sh backend    # one part: rules, backend, web or contract
+scripts/check.sh backend    # one part: rules, backend, web, contract or browser
 ```
+
+The browser tests use your installed Chrome and a predictable stand-in for the model.
 
 After changing an API route, run `scripts/generate_api_types.sh` to update the web
 app's types.

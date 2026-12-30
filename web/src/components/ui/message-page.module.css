@@ -6,14 +6,3 @@
   margin-inline: auto;
   padding: var(--space-8) var(--space-4) var(--space-16);
 }
-
-.page button {
-  min-height: var(--size-touch);
-  padding-inline: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-  cursor: pointer;
-}

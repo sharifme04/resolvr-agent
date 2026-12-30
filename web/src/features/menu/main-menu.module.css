@@ -1,0 +1,19 @@
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  border-bottom: 2px solid transparent;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.menu a[aria-current="page"] {
+  border-bottom-color: var(--color-accent);
+  font-weight: 600;
+}

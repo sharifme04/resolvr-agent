@@ -15,7 +15,7 @@ from resolvr.api import (
     sandbox_routes,
     staff_routes,
 )
-from resolvr.api.background import build_job_handlers
+from resolvr.api.background import BuildJobHandlers, build_job_handlers
 from resolvr.api.origin_check import require_own_origin
 from resolvr.api.problem_details import install_problem_details
 from resolvr.infrastructure.database.engine import create_engine
@@ -34,7 +34,9 @@ ROUTE_GROUPS: Final = (
 )
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, build_handlers: BuildJobHandlers = build_job_handlers
+) -> FastAPI:
     # pyright cannot see that the environment supplies the required values.
     settings = settings or Settings()  # pyright: ignore[reportCallIssue]
     engine = create_engine(settings.database_url.get_secret_value())
@@ -44,7 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
         if settings.is_worker_enabled:
             # In a thread: loading the embedding model takes a moment.
-            handlers = await asyncio.to_thread(build_job_handlers, settings, engine, live_updates)
+            handlers = await asyncio.to_thread(build_handlers, settings, engine, live_updates)
             async with running_workers(engine, handlers):
                 yield
         else:

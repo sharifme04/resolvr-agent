@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import bn from "../messages/bn.json";
-import de from "../messages/de.json";
-import en from "../messages/en.json";
+import bn from "../../messages/bn.json";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
 
 type MessageTree = { readonly [key: string]: string | MessageTree };
 

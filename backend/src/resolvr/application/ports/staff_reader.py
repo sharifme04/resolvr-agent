@@ -49,7 +49,7 @@ class Metrics:
     conversations: int
     """Those with at least one message of the customer."""
     resolved_by_agent: int
-    """Answered by the agent, and never handed to a person."""
+    """Answered by the agent, with no handover and no refund that staff had to decide."""
     handed_over: int
     cost_usd: Decimal
     median_run_seconds: float | None

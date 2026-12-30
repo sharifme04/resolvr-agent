@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { MessagePage } from "@/components/ui/message-page";
+import { DemoShop } from "@/features/start/demo-shop";
 import { ServerStatus } from "@/features/start/server-status";
 import { ServerStatusLine } from "@/features/start/server-status-line";
 
@@ -15,7 +16,7 @@ export default function StartPage() {
   return (
     <MessagePage heading={start("heading")}>
       <p>{start("introduction")}</p>
-      <p>{start("stage")}</p>
+      <DemoShop />
       <Suspense fallback={checking}>
         <ServerStatus />
       </Suspense>

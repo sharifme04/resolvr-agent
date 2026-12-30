@@ -15,6 +15,7 @@ __pycache__/
 node_modules/
 .next/
 next-env.d.ts
+web/test-results/
 *.tsbuildinfo
 
 # Local

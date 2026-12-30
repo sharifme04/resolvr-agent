@@ -5,8 +5,12 @@
   },
   "start": {
     "heading": "Kundenservice, der Dinge erledigt",
-    "introduction": "Resolvr findet die Bestellung, liest die Regeln des Shops und handelt. Große Erstattungen warten auf die Freigabe durch einen Menschen.",
-    "stage": "Dieses Projekt entsteht gerade. Der Demo-Shop öffnet in einer späteren Version."
+    "introduction": "Resolvr findet die Bestellung, liest die Regeln des Shops und handelt. Hohe Erstattungen warten auf die Freigabe durch einen Menschen.",
+    "open": "Demo-Shop öffnen",
+    "openAgain": "Neuen Shop öffnen",
+    "privacy": "Alles im Shop ist erfunden und wird nach 24 Stunden gelöscht. Bitte geben Sie keine echten persönlichen Daten ein: Nachrichten gehen an einen KI-Anbieter.",
+    "choose": "Schreiben Sie als einer dieser Kunden",
+    "both": "Sie können auch das Personal spielen: Öffnen Sie im Menü den Posteingang und die Freigaben."
   },
   "server": {
     "label": "Server",
@@ -26,5 +30,134 @@
     "retry": "Noch einmal versuchen",
     "notFound": "Diese Seite gibt es nicht",
     "home": "Zur Startseite"
+  },
+  "nav": {
+    "label": "Hauptmenü",
+    "start": "Start",
+    "inbox": "Posteingang",
+    "approvals": "Freigaben",
+    "numbers": "Zahlen"
+  },
+  "chat": {
+    "heading": "Chat als {name}",
+    "empty": "Fragen Sie etwas, zum Beispiel:",
+    "examples": {
+      "order": "Was habe ich bestellt, und wo ist es?",
+      "broken": "Meine letzte Bestellung kam kaputt an. Ich möchte mein Geld zurück.",
+      "policy": "Wie lange kann ich eine Erstattung verlangen?",
+      "person": "Ich möchte mit einem Menschen sprechen."
+    },
+    "messages": "Nachrichten",
+    "author": {
+      "customer": "Kunde",
+      "agent": "KI-Assistent",
+      "staff": "Personal",
+      "system": "Shop"
+    },
+    "sources": "Aus den Regeln des Shops",
+    "write": "Ihre Nachricht",
+    "writeStaff": "Antwort an den Kunden",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "closed": "Dieses Gespräch ist beendet.",
+    "takeOverFirst": "Übernehmen Sie das Gespräch, um zu antworten.",
+    "working": {
+      "thinking": "Der Assistent überlegt…",
+      "writing": "Der Assistent schreibt…",
+      "list_orders": "Sucht die Bestellungen…",
+      "get_order": "Prüft die Bestellung…",
+      "search_policies": "Liest die Regeln des Shops…",
+      "request_refund": "Beantragt die Erstattung…",
+      "cancel_order": "Storniert die Bestellung…",
+      "hand_over": "Ruft einen Mitarbeiter…"
+    }
+  },
+  "refund": {
+    "heading": "Erstattungen",
+    "order": "Bestellung {number}",
+    "status": {
+      "awaiting_approval": "Wartet auf Freigabe",
+      "approved": "Freigegeben, Auszahlung folgt",
+      "rejected": "Nicht freigegeben",
+      "sending": "Wird ausgezahlt",
+      "paid": "Ausgezahlt",
+      "failed": "Auszahlung fehlgeschlagen"
+    }
+  },
+  "staff": {
+    "inbox": "Posteingang",
+    "empty": "Noch keine Gespräche. Beginnen Sie eines als Kunde.",
+    "status": {
+      "with_agent": "Beim Assistenten",
+      "with_staff": "Braucht einen Menschen",
+      "closed": "Beendet"
+    },
+    "takeOver": "Übernehmen",
+    "giveBack": "An den Assistenten zurückgeben",
+    "close": "Beenden",
+    "handover": "Warum ein Mensch gebraucht wird",
+    "reason": {
+      "customer_asked": "Der Kunde möchte mit einem Menschen sprechen.",
+      "staff_task": "Das kann nur das Personal erledigen.",
+      "unclear": "Der Assistent konnte nicht klären, worum es geht.",
+      "policy_unknown": "Die Regeln des Shops beantworten das nicht.",
+      "complaint": "Der Kunde ist unzufrieden.",
+      "run_limit": "Der Assistent hat eine seiner Grenzen erreicht.",
+      "model_unavailable": "Das KI-Modell war nicht erreichbar.",
+      "model_refused": "Das KI-Modell hat die Antwort abgelehnt.",
+      "internal_error": "Der Assistent ist mehrmals gescheitert.",
+      "refund_failed": "Eine Erstattung konnte nicht ausgezahlt werden.",
+      "staff_took_over": "Das Personal hat das Gespräch übernommen."
+    }
+  },
+  "approvals": {
+    "heading": "Erstattungen zur Freigabe",
+    "empty": "Nichts wartet auf eine Entscheidung.",
+    "cause": {
+      "above_auto_limit": "Über der Grenze für automatische Erstattungen",
+      "above_30_day_limit": "Zu hohe Erstattungen in den letzten 30 Tagen"
+    },
+    "reason": "Was der Kunde gemeldet hat",
+    "approve": "Freigeben",
+    "reject": "Ablehnen"
+  },
+  "runs": {
+    "heading": "Was der Assistent getan hat",
+    "empty": "Der Assistent hat hier noch nichts getan.",
+    "status": {
+      "queued": "Wartet",
+      "running": "Arbeitet",
+      "succeeded": "Beantwortet",
+      "handed_over": "An einen Menschen übergeben",
+      "failed": "Fehlgeschlagen"
+    },
+    "step": "Schritt",
+    "model": "KI-Modell",
+    "result": "Ergebnis",
+    "time": "Dauer",
+    "tokens": "Tokens",
+    "cost": "Kosten"
+  },
+  "numbers": {
+    "heading": "Zahlen dieses Shops",
+    "conversations": "Gespräche",
+    "resolved": "Allein vom Assistenten bearbeitet",
+    "handedOver": "An einen Menschen übergeben",
+    "cost": "KI-Kosten pro Gespräch",
+    "time": "Übliche Zeit bis zur Antwort",
+    "none": "Noch keine Daten"
+  },
+  "problem": {
+    "loading": "Wird geladen…",
+    "retry": "Erneut versuchen",
+    "UNKNOWN": "Das hat nicht geklappt. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "SESSION_REQUIRED": "Es ist kein Demo-Shop geöffnet. Öffnen Sie einen auf der Startseite.",
+    "CONVERSATION_NOT_FOUND": "Dieses Gespräch gibt es in Ihrem Shop nicht.",
+    "CONVERSATION_CLOSED": "Dieses Gespräch ist beendet.",
+    "MESSAGE_LIMIT_REACHED": "Dieser Demo-Shop hat alle Nachrichten verbraucht. Öffnen Sie auf der Startseite einen neuen.",
+    "CONVERSATION_NOT_WITH_STAFF": "Übernehmen Sie zuerst das Gespräch.",
+    "STATUS_CHANGE_NOT_POSSIBLE": "Jemand hat dieses Gespräch bereits geändert.",
+    "ALREADY_DECIDED": "Darüber wurde bereits entschieden.",
+    "APPROVAL_NOT_FOUND": "Diese Freigabe gibt es nicht mehr."
   }
 }

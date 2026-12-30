@@ -43,3 +43,8 @@ jobs:
         working-directory: web
       - run: scripts/check.sh contract
       - run: scripts/check.sh web
+      - run: docker compose up --detach --wait
+      - run: cp backend/.env.example backend/.env
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: web
+      - run: scripts/check.sh browser

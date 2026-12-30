@@ -384,14 +384,14 @@ resolvr-agent/
 │   ├── evals/                 retrieval/, agent/: questions, graders, reports
 │   └── tests/                 unit/, integration/, support/
 └── web/
-    ├── src/app/               routes: chat, inbox, approvals, runs
-    ├── src/features/          start/, preferences/, chat/, inbox/, approvals/, runs/
+    ├── src/app/               routes: chat/[id], staff, staff/[id], staff/approvals, staff/numbers
+    ├── src/features/          start/, menu/, preferences/, chat/, staff/, approvals/, runs/, metrics/
     ├── src/i18n/              languages and how one is chosen
     ├── src/components/ui/     shared components
     ├── src/lib/api/           generated types, client, event stream
     ├── src/theme/             tokens
     ├── messages/              en.json, de.json, bn.json
-    └── tests/
+    └── tests/                 unit/, browser/ (the main flows, every screen)
 ```
 
 ## 14. Web screens
@@ -403,9 +403,9 @@ resolvr-agent/
 | Staff inbox | Conversations by status, with the hand-over summary |
 | Approvals | Refund, order, reason, why it needs approval; approve or reject |
 | Run detail | Each step in order: tool, outcome, time, tokens, cost |
-| Metrics | Resolution, hand-over, cost and time in this sandbox |
+| Numbers | Handled by the agent alone, handed over, cost and time in this sandbox |
 
-On a wide screen, chat and staff view can stand side by side, so a visitor sees an
+On a wide screen the chat shows the approvals and the agent's steps beside it, so a visitor sees an
 approval arrive as it happens.
 
 ## 15. Milestones
