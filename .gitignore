@@ -14,6 +14,7 @@ __pycache__/
 # Web
 node_modules/
 .next/
+next-env.d.ts
 *.tsbuildinfo
 
 # Local
