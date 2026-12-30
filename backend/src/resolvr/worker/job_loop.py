@@ -2,7 +2,8 @@
 
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from typing import Final
 
@@ -35,11 +36,30 @@ async def run_next_job(queue: JobQueue, handlers: Mapping[str, JobHandler]) -> b
     job = await queue.claim(LEASE)
     if job is None:
         return False
-    if await _is_finished(job, handlers):
+    async with _lease_kept(queue, job):
+        is_finished = await _is_finished(job, handlers)
+    if is_finished:
         await queue.finish(job)
     else:
         await queue.postpone(job, retry_delay(job.attempts))
     return True
+
+
+@asynccontextmanager
+async def _lease_kept(queue: JobQueue, job: Job) -> AsyncGenerator[None]:
+    """Renews the lease while the job runs, so that no other worker takes a slow job."""
+
+    async def renew() -> None:
+        while True:
+            await asyncio.sleep(LEASE.total_seconds() / 3)
+            await queue.postpone(job, LEASE)
+
+    renewal = asyncio.create_task(renew())
+    try:
+        yield
+    finally:
+        renewal.cancel()
+        await asyncio.gather(renewal, return_exceptions=True)
 
 
 def retry_delay(attempts: int) -> timedelta:

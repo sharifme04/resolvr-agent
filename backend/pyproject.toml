@@ -5,6 +5,7 @@ description = "AI customer support agent with real actions, human approval and t
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "alembic>=1.20,<2",
+  "anthropic>=2.25,<3",
   "fastapi>=0.170,<1",
   "huggingface-hub>=2.9,<3",
   "numpy>=2.6,<3",
@@ -77,8 +78,7 @@ type = "layers"
 layers = [
   "resolvr.api",
   "resolvr.worker",
-  "(resolvr.agent)",
-  "resolvr.infrastructure",
+  "resolvr.agent | resolvr.infrastructure",
   "resolvr.application",
   "resolvr.demo",
   "resolvr.domain",

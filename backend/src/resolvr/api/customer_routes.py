@@ -4,14 +4,14 @@ from http import HTTPStatus
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict
 
 from resolvr.api.problem_details import ProblemDetails
 from resolvr.api.session import CurrentSandbox
+from resolvr.api.stores import customer_store
 from resolvr.application.ports.customer_store import CustomerStore
 from resolvr.domain.shop import Language
-from resolvr.infrastructure.database.customer_store import PostgresCustomerStore
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
@@ -26,10 +26,6 @@ class CustomerView(BaseModel):
 
 class CustomerList(BaseModel):
     items: list[CustomerView]
-
-
-def customer_store(request: Request) -> CustomerStore:
-    return PostgresCustomerStore(request.app.state.engine)
 
 
 @router.get("", responses={HTTPStatus.UNAUTHORIZED: {"model": ProblemDetails}})

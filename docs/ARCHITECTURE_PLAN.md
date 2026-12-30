@@ -99,7 +99,7 @@ Starting values, kept in `domain/limits.py`. Money is in poisha (BDT minor units
 | `REFUND_WINDOW_DAYS` | 7 |
 | `RUN_MAX_MODEL_CALLS` | 12 |
 | `RUN_MAX_SECONDS` | 120 |
-| `RUN_MAX_COST_USD` | 0.50 |
+| `RUN_MAX_COST_USD` | 0.50, checked before each model call |
 | `RUN_LEASE_SECONDS` | 60, renewed while working |
 | `MESSAGE_MAX_CHARS` | 4000 |
 | `SANDBOX_TTL_HOURS` | 24 |
@@ -141,8 +141,12 @@ no rule can be skipped by choosing another way in.
    entry, and go to 3.
 6. For a final answer: save the message and mark the run `succeeded`.
 
+A person can take over at any time. The loop checks this before every step, so the
+agent starts no further action and posts no further message.
+
 **After a crash**, the lease expires and another worker continues from the
-transcript. If its last entry has tool calls without results, they run again. That is
+transcript. A run that fails 3 times goes to a person. If the last entry of the
+transcript has tool calls without results, they run again. That is
 safe because each changing tool uses its tool call id as an idempotency key.
 
 **One active run per conversation**, held by a partial unique index. A message that
@@ -154,9 +158,9 @@ arrives during a run is answered by the next run.
 |---|---|---|
 | `list_orders` | none | This customer's recent orders |
 | `get_order` | `order_number` | Lines, amounts, delivery and refund state |
-| `search_policies` | `query` | Matching policy passages with source ids |
-| `request_refund` | `order_number`, `lines[]` (line id, quantity), `reason` | Returns `approved`, `awaiting_approval` or a refusal code |
-| `cancel_order` | `order_number` | Cancels an unshipped order |
+| `search_policies` | `question` | Matching policy passages with source ids |
+| `request_refund` | `order_number`, `lines[]` (line number, quantity), `reason` | Returns `approved`, `awaiting_approval` or a refusal code |
+| `cancel_order` | `order_number`, `reason` | Cancels an unshipped order |
 | `hand_over` | `reason`, `summary` | Passes the conversation to a person |
 
 No tool accepts a customer id, an amount, or SQL.
@@ -193,8 +197,9 @@ system-role note, so customer text cannot imitate it.
 - **Strict tool schemas**, and the input is validated again here. Tools run only when
   the stop reason is `tool_use`.
 - **Every stop reason has a defined result**: truncated output or a schema failure is
-  discarded and retried once; a refusal that remains after the API's own fallback
-  model is a hand-over.
+  discarded and retried once; a refusal is a hand-over. The API can answer a refused
+  request with another model, but that is left off: the evals would then measure two
+  models as one.
 - **Retries** are left to the SDK. If the API stays down, the customer is told and
   the conversation goes to a person.
 - **Data retention.** The chosen model needs 30-day retention at the provider. The
@@ -243,10 +248,10 @@ security. Every table has `id` (UUID) and `created_at`.
 | `orders` | `customer_id`, `number`, `status`, `currency`, `paid_minor`, `placed_at`, `delivered_at` |
 | `order_lines` | `order_id`, `position`, `title`, `quantity`, `paid_minor` (for the whole line) |
 | `policy_passages` | `source` (for example `refunds/time-limit`), `language`, `title`, `heading`, `body`, `embedding` |
-| `conversations` | `customer_id`, `status`, `language` |
-| `messages` | `conversation_id`, `author`, `body`, `sources` |
-| `agent_runs` | `conversation_id`, `status`, `lease_until`, `model`, `prompt_version`, `cost_usd` |
-| `run_steps` | `run_id`, `position`, `kind`, `tool_name`, `outcome`, `duration_ms`, token counts |
+| `conversations` | `customer_id`, `status`, `language`, `read_up_to`, `handover_reason`, `handover_summary` |
+| `messages` | `conversation_id`, `sequence`, `author`, `body`, `sources` |
+| `agent_runs` | `conversation_id`, `status`, `outcome`, `model`, `prompt_version`, `started_at`, `finished_at` |
+| `run_steps` | `run_id`, `sequence`, `kind`, `tool_name`, `outcome`, `duration_ms`, token counts, `cost_usd` |
 | `transcript_entries` | `conversation_id`, `position`, `role`, `content` (JSON), unique (`conversation_id`, `position`) |
 | `refunds` | `customer_id`, `order_id`, `amount_minor`, `currency`, `reason`, `status`, `is_automatic`, `idempotency_key` unique |
 | `refund_lines` | `refund_id`, `order_line_id`, `quantity`, `amount_minor` |
@@ -265,7 +270,8 @@ of both passing the check.
 
 The worker finds jobs across sandboxes through one narrow database function,
 `claim_outbox_job`, then works inside the sandbox of that job. Claiming moves the job's
-`run_after` forward; that is the lease, so a job whose worker died is done again.
+`run_after` forward; that is the lease, so a job whose worker died is done again. A
+worker renews the lease while it works. An agent run is such a job too.
 
 ## 10. API
 
@@ -278,7 +284,7 @@ Base path `/v1`. Errors are `application/problem+json` with a stable `code`.
 | `POST /conversations` | Start a conversation as a customer |
 | `GET /conversations/{id}` | Conversation with its messages |
 | `POST /conversations/{id}/messages` | Send a message; the client supplies its id, so a retry is safe |
-| `GET /conversations/{id}/events` | SSE: text, progress, status |
+| `GET /conversations/{id}/events` | SSE: `text`, `tool`, and `changed` (read the conversation again) |
 | `GET /staff/conversations` | Inbox, filtered by status |
 | `POST /staff/conversations/{id}/messages` | Staff reply |
 | `POST /staff/conversations/{id}/status` | Take over, return to agent, close |

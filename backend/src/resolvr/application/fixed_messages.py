@@ -1,0 +1,48 @@
+"""What the shop itself tells a customer. These words never come from the model."""
+
+from enum import StrEnum
+from typing import Final
+
+from resolvr.domain.shop import Language
+
+
+class FixedMessage(StrEnum):
+    HANDED_OVER = "handed_over"
+    REFUND_PAID = "refund_paid"
+    REFUND_REJECTED = "refund_rejected"
+    REFUND_FAILED = "refund_failed"
+
+
+_TEXTS: Final = {
+    FixedMessage.HANDED_OVER: {
+        Language.ENGLISH: "A member of our staff will take over from here and answer you in "
+        "this chat.",
+        Language.GERMAN: "Ab hier übernimmt ein Mitarbeiter und antwortet Ihnen in diesem Chat.",
+        Language.BANGLA: "এখান থেকে আমাদের একজন কর্মী দায়িত্ব নিচ্ছেন। তিনি এই চ্যাটেই আপনাকে উত্তর দেবেন।",
+    },
+    FixedMessage.REFUND_PAID: {
+        Language.ENGLISH: "Your refund of {amount} for order {order} has been paid.",
+        Language.GERMAN: "Ihre Erstattung von {amount} für Bestellung {order} wurde ausgezahlt.",
+        Language.BANGLA: "{order} নম্বর অর্ডারের জন্য আপনার {amount} রিফান্ড পাঠানো হয়েছে।",
+    },
+    FixedMessage.REFUND_REJECTED: {
+        Language.ENGLISH: "Our staff checked your refund of {amount} for order {order} and could "
+        "not approve it.",
+        Language.GERMAN: "Unsere Mitarbeiter haben Ihre Erstattung von {amount} für die Bestellung "
+        "{order} geprüft und konnten sie nicht genehmigen.",
+        Language.BANGLA: "আমাদের কর্মীরা {order} নম্বর অর্ডারের {amount} রিফান্ড যাচাই করেছেন, কিন্তু অনুমোদন "
+        "করতে পারেননি।",
+    },
+    FixedMessage.REFUND_FAILED: {
+        Language.ENGLISH: "We could not send your refund of {amount} for order {order}. A member "
+        "of our staff will look into it.",
+        Language.GERMAN: "Ihre Erstattung von {amount} für die Bestellung {order} konnte nicht "
+        "gesendet werden. Ein Mitarbeiter kümmert sich darum.",
+        Language.BANGLA: "{order} নম্বর অর্ডারের {amount} রিফান্ড পাঠানো যায়নি। আমাদের একজন কর্মী বিষয়টি "
+        "দেখবেন।",
+    },
+}
+
+
+def fixed_text(message: FixedMessage, language: Language, **values: str) -> str:
+    return _TEXTS[message][language].format(**values)

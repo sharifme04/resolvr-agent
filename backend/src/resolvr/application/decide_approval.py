@@ -11,7 +11,8 @@ from resolvr.application.ports.unit_of_work import (
     UnitOfWork,
 )
 from resolvr.application.record_refund import queue_refund_payment
-from resolvr.domain.refund import RefundStatus, Refusal
+from resolvr.application.refund_news import tell_customer
+from resolvr.domain.refund import Refund, RefundStatus, Refusal
 from resolvr.domain.refund_rules import order_refusal
 
 
@@ -48,7 +49,7 @@ async def decide_approval(
             approval_id, answer.decision, answer.actor.id, answer.note
         ):
             return DecisionProblem.ALREADY_DECIDED
-        return await _apply(work, approval.refund.id, answer)
+        return await _apply(work, approval.refund, answer)
 
 
 async def _recheck(work: UnitOfWork, approval: PendingApproval) -> Refusal | None:
@@ -61,11 +62,12 @@ async def _recheck(work: UnitOfWork, approval: PendingApproval) -> Refusal | Non
     return order_refusal(order, refund.created_at)
 
 
-async def _apply(work: UnitOfWork, refund_id: UUID, answer: StaffDecision) -> RefundStatus:
+async def _apply(work: UnitOfWork, refund: Refund, answer: StaffDecision) -> RefundStatus:
     is_approved = answer.decision is Decision.APPROVE
     status = RefundStatus.APPROVED if is_approved else RefundStatus.REJECTED
-    await work.refunds.change_status(refund_id, RefundStatus.AWAITING_APPROVAL, status)
-    await work.record(answer.actor, f"refund_{status}", refund_id)
+    await work.refunds.change_status(refund.id, RefundStatus.AWAITING_APPROVAL, status)
+    await work.record(answer.actor, f"refund_{status}", refund.id)
     if is_approved:
-        await queue_refund_payment(work, refund_id)
+        await queue_refund_payment(work, refund.id)
+    await tell_customer(work, refund, status, answer.actor)
     return status

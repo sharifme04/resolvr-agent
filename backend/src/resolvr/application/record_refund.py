@@ -20,6 +20,7 @@ class RefundOrigin:
     actor: Actor
     reason: str
     idempotency_key: str
+    conversation_id: UUID | None = None
 
 
 async def record_refund(
@@ -40,6 +41,7 @@ async def record_refund(
         status=RefundStatus.AWAITING_APPROVAL if cause else RefundStatus.APPROVED,
         is_automatic=cause is None,
         created_at=now,
+        conversation_id=origin.conversation_id,
     )
     await work.refunds.add(refund, lines, origin.idempotency_key)
     await work.record(origin.actor, f"refund_{refund.status}", refund.id)

@@ -8,7 +8,8 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel
 
 from resolvr.api.problem_details import ProblemDetails
-from resolvr.api.session import sandbox_store, set_session_cookie
+from resolvr.api.session import set_session_cookie
+from resolvr.api.stores import sandbox_store
 from resolvr.application.ports.sandbox_store import SandboxStore
 from resolvr.application.sandbox_session import open_sandbox
 

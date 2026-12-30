@@ -5,6 +5,7 @@ from uuid import UUID
 
 from resolvr.application.ports.payment_provider import PaymentProvider, PaymentResult
 from resolvr.application.ports.unit_of_work import Actor, ActorKind, OpenUnitOfWork
+from resolvr.application.refund_news import tell_customer
 from resolvr.domain.refund import Refund, RefundStatus
 
 PAYMENT_WORKER: Final = Actor(ActorKind.SYSTEM, "payment_worker")
@@ -25,6 +26,7 @@ async def send_refund(
     async with open_work(sandbox_id) as work:
         if await work.refunds.change_status(refund_id, RefundStatus.SENDING, status):
             await work.record(PAYMENT_WORKER, f"refund_{status}", refund_id)
+            await tell_customer(work, refund, status, PAYMENT_WORKER)
     return True
 
 

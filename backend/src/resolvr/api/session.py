@@ -6,17 +6,13 @@ from typing import Annotated, Final
 from fastapi import Cookie, Depends, Request, Response
 
 from resolvr.api.problem_details import ProblemError
+from resolvr.api.stores import sandbox_store
 from resolvr.application.ports.sandbox_store import SandboxStore
 from resolvr.application.sandbox_session import OpenedSandbox, find_session_sandbox
 from resolvr.domain.limits import SANDBOX_TTL
 from resolvr.domain.sandbox import Sandbox
-from resolvr.infrastructure.database.sandbox_store import PostgresSandboxStore
 
 SESSION_COOKIE: Final = "resolvr_session"
-
-
-def sandbox_store(request: Request) -> SandboxStore:
-    return PostgresSandboxStore(request.app.state.engine)
 
 
 async def current_sandbox(

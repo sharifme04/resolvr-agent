@@ -9,8 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from resolvr.infrastructure.database.job_queue import Job, JobQueue
 from resolvr.infrastructure.payments.fake_provider import FakePaymentProvider
+from resolvr.worker import job_loop
 from resolvr.worker.job_loop import LONGEST_RETRY, retry_delay, run_next_job
 from resolvr.worker.workers import job_handlers, running_workers
+from tests.support.chat import agent_runner
+from tests.support.model import ScriptedModel
 from tests.support.shop import TestShop, accepted, open_shop, sample_order
 
 LEASE = timedelta(seconds=30)
@@ -55,11 +58,33 @@ async def test_a_failing_job_is_postponed_not_lost(engine: AsyncEngine, shop: Te
 
 
 async def test_the_running_workers_pay_a_refund(engine: AsyncEngine, shop: TestShop) -> None:
-    async with running_workers(engine, job_handlers(engine, FakePaymentProvider(engine))):
+    runner = agent_runner(engine, ScriptedModel())
+    handlers = job_handlers(runner.open_work, FakePaymentProvider(engine), runner)
+    async with running_workers(engine, handlers):
         async with asyncio.timeout(5):
             # Polling on purpose: the test watches the database as another process would.
             while await shop.values("SELECT status FROM refunds") != ["paid"]:  # noqa: ASYNC110
                 await asyncio.sleep(0.05)
+
+
+async def test_a_slow_job_keeps_its_lease(
+    engine: AsyncEngine, shop: TestShop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(job_loop, "LEASE", timedelta(milliseconds=150))
+    queue, runs = JobQueue(engine), 0
+
+    async def be_slow(_: Job) -> bool:
+        nonlocal runs
+        runs += 1
+        await asyncio.sleep(0.6)
+        return True
+
+    slow = asyncio.create_task(run_next_job(queue, {"send_refund": be_slow}))
+    await asyncio.sleep(0.4)
+    assert not await run_next_job(queue, {"send_refund": be_slow})
+    assert await slow
+    assert runs == 1
+    assert await shop.values("SELECT finished_at IS NOT NULL FROM outbox_jobs") == [True]
 
 
 def test_retries_slow_down_up_to_a_limit() -> None:

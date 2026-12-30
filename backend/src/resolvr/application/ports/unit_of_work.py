@@ -8,6 +8,7 @@ from enum import StrEnum
 from typing import Protocol
 from uuid import UUID
 
+from resolvr.application.ports.conversations import Conversations, Runs, Transcripts
 from resolvr.domain.refund import ApprovalCause, Refund, RefundLine, RefundStatus
 from resolvr.domain.refund_rules import RefundedSoFar
 from resolvr.domain.shop import Order, OrderStatus
@@ -34,6 +35,8 @@ class Orders(Protocol):
         ...
 
     async def lock_order(self, customer_id: UUID, number: str) -> Order | None: ...
+
+    async def number(self, order_id: UUID) -> str: ...
 
     async def change_status(self, order_id: UUID, old: OrderStatus, new: OrderStatus) -> bool: ...
 
@@ -83,6 +86,15 @@ class UnitOfWork(Protocol):
 
     @property
     def approvals(self) -> Approvals: ...
+
+    @property
+    def conversations(self) -> Conversations: ...
+
+    @property
+    def runs(self) -> Runs: ...
+
+    @property
+    def transcripts(self) -> Transcripts: ...
 
     async def record(self, actor: Actor, action: str, object_id: UUID) -> None: ...
 

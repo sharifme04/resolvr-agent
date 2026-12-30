@@ -53,3 +53,5 @@ class Refund:
     status: RefundStatus
     is_automatic: bool
     created_at: datetime
+    conversation_id: UUID | None = None
+    """Where the customer asked for it, and hears about it."""

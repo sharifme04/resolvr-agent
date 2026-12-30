@@ -6,12 +6,14 @@ An AI customer support agent for an online shop. It resolves tickets with real
 actions (order lookup, refunds, cancellations), asks a person to approve the
 risky ones, and has its safety limits enforced in code and tested.
 
-**Status:** milestone M3 of 8. The API opens a private demo shop, and refunds work
+**Status:** milestone M4 of 8. The API opens a private demo shop, and refunds work
 from request to payment: limits, staff approval, retries and an audit trail. Tests
 prove the rules with parallel requests, lost payment answers and other visitors'
 data. The shop's policies can be searched in English, German and Bangla
-([measured](backend/evals/retrieval/report.md)). The agent and the chat are not built
-yet.
+([measured](backend/evals/retrieval/report.md)). The agent answers over the API, continues
+after a crash without acting twice, and goes silent when a person takes over. Its tests
+use a scripted model; how well it decides with a real one is not measured yet. The chat
+page is not built yet.
 
 - [Architecture plan](docs/ARCHITECTURE_PLAN.md): what is built, and why
 - [Engineering guidelines](docs/ENGINEERING_GUIDELINES.md): how the code is written
@@ -32,7 +34,7 @@ docker compose up --detach --wait
 
 ```bash
 cd backend
-cp .env.example .env
+cp .env.example .env                     # the agent needs ANTHROPIC_API_KEY in it
 uv sync
 uv run alembic upgrade head
 uv run python -m resolvr.load_policies   # downloads a 118 MB model the first time

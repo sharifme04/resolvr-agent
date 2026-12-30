@@ -22,6 +22,8 @@ _LIST_LINES = text("""
     WHERE order_id = :order_id ORDER BY position
 """)
 
+_NUMBER = text("SELECT number FROM orders WHERE id = :id")
+
 _CHANGE_STATUS = text("UPDATE orders SET status = :new WHERE id = :id AND status = :old")
 
 
@@ -48,6 +50,9 @@ class PostgresOrders:
             delivered_at=row.delivered_at,
             lines=tuple(OrderLine(x.id, x.title, x.quantity, x.paid_minor) for x in lines),
         )
+
+    async def number(self, order_id: UUID) -> str:
+        return (await self._connection.execute(_NUMBER, {"id": order_id})).scalar_one()
 
     async def change_status(self, order_id: UUID, old: OrderStatus, new: OrderStatus) -> bool:
         values = {"id": order_id, "old": old.value, "new": new.value}

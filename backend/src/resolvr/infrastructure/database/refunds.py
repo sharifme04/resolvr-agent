@@ -12,7 +12,8 @@ from resolvr.domain.refund_rules import RefundedSoFar
 
 REFUND_COLUMNS = """
     refunds.id, refunds.customer_id, refunds.order_id, refunds.amount_minor, refunds.currency,
-    refunds.reason, refunds.status, refunds.is_automatic, refunds.created_at
+    refunds.reason, refunds.status, refunds.is_automatic, refunds.created_at,
+    refunds.conversation_id
 """
 
 _FIND = text(f"SELECT {REFUND_COLUMNS} FROM refunds WHERE id = :id")  # noqa: S608 - constant text
@@ -38,10 +39,10 @@ _AUTOMATIC_TOTAL = text("""
 _INSERT = text("""
     INSERT INTO refunds
         (id, sandbox_id, created_at, customer_id, order_id, amount_minor, currency, reason,
-         status, is_automatic, idempotency_key)
+         status, is_automatic, idempotency_key, conversation_id)
     VALUES
         (:id, current_sandbox_id(), :created_at, :customer_id, :order_id, :amount_minor,
-         :currency, :reason, :status, :is_automatic, :idempotency_key)
+         :currency, :reason, :status, :is_automatic, :idempotency_key, :conversation_id)
 """)
 
 _INSERT_LINE = text("""
@@ -64,6 +65,7 @@ def refund_from_row(row: Row[Any]) -> Refund:
         status=RefundStatus(row.status),
         is_automatic=row.is_automatic,
         created_at=row.created_at,
+        conversation_id=row.conversation_id,
     )
 
 
@@ -102,6 +104,7 @@ class PostgresRefunds:
             "status": refund.status.value,
             "is_automatic": refund.is_automatic,
             "idempotency_key": idempotency_key,
+            "conversation_id": refund.conversation_id,
         }
         await self._connection.execute(_INSERT, values)
         rows = [

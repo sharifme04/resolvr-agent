@@ -5,11 +5,12 @@ from http import HTTPStatus
 from typing import Annotated, Final
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 
 from resolvr.api.problem_details import ProblemDetails, ProblemError
 from resolvr.api.session import CurrentSandbox
+from resolvr.api.stores import approval_queue, open_unit_of_work
 from resolvr.application.decide_approval import (
     Decision,
     DecisionProblem,
@@ -19,8 +20,6 @@ from resolvr.application.decide_approval import (
 from resolvr.application.ports.approval_queue import ApprovalQueue
 from resolvr.application.ports.unit_of_work import Actor, ActorKind, OpenUnitOfWork
 from resolvr.domain.refund import ApprovalCause, RefundStatus
-from resolvr.infrastructure.database.approval_queue import PostgresApprovalQueue
-from resolvr.infrastructure.database.unit_of_work import unit_of_work_opener
 
 NOTE_MAX_CHARS: Final = 500
 # The demo has no staff accounts: the visitor plays this one (plan §10).
@@ -67,14 +66,6 @@ class DecisionBody(BaseModel):
 
 class DecisionView(BaseModel):
     refund_status: RefundStatus
-
-
-def approval_queue(request: Request) -> ApprovalQueue:
-    return PostgresApprovalQueue(request.app.state.engine)
-
-
-def open_unit_of_work(request: Request) -> OpenUnitOfWork:
-    return unit_of_work_opener(request.app.state.engine)
 
 
 @router.get("")
