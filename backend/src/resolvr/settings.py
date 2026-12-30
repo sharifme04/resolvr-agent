@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     model_config = _ENVIRONMENT
 
     database_url: SecretStr
+    web_origin: str
+    """Where the web app is served from. Changes from any other origin are refused."""
+    is_cookie_secure: bool = True
+    """Off only for local work, where there is no HTTPS."""
 
 
 class MigrationSettings(BaseSettings):

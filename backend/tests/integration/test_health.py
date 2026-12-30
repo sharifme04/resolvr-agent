@@ -16,7 +16,9 @@ async def test_live_and_ready_answer_ok(client: AsyncClient) -> None:
 
 
 async def test_ready_reports_a_database_that_is_down() -> None:
-    app = create_app(Settings(database_url=SecretStr(UNREACHABLE_URL)))
+    app = create_app(
+        Settings(database_url=SecretStr(UNREACHABLE_URL), web_origin="https://web.test")
+    )
     async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as client:
         live = await client.get("/v1/health/live")
         ready = await client.get("/v1/health/ready")

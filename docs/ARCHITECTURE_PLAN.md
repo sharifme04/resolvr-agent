@@ -3,7 +3,7 @@
 **Product:** an AI support agent for an online shop that resolves tickets with real
 actions, inside limits that code enforces.
 **Stack:** Python (FastAPI, PostgreSQL + pgvector), Next.js (TypeScript), Claude API.
-**Status:** M0 is built (§15). This file says *what* to build;
+**Status:** M0 and M1 are built (§15). This file says *what* to build;
 `ENGINEERING_GUIDELINES.md` says *how*.
 
 Build the milestones in §15 in order. If a table, route, tool or constant is
@@ -88,7 +88,7 @@ Tests name the rule they prove.
 
 ## 5. Constants
 
-Starting values, kept in one settings file. Money is in poisha (BDT minor units).
+Starting values, kept in `domain/limits.py`. Money is in poisha (BDT minor units).
 
 | Constant | Value |
 |---|---|
@@ -237,8 +237,8 @@ security. Every table has `id` (UUID) and `created_at`.
 |---|---|
 | `sandboxes` | `expires_at`, `messages_used`, `session_token_hash` |
 | `customers` | `name`, `language` |
-| `orders` | `customer_id`, `number`, `status`, `currency`, `paid_minor`, `delivered_at` |
-| `order_lines` | `order_id`, `title`, `quantity`, `paid_minor` |
+| `orders` | `customer_id`, `number`, `status`, `currency`, `paid_minor`, `placed_at`, `delivered_at` |
+| `order_lines` | `order_id`, `position`, `title`, `quantity`, `paid_minor` (for the whole line) |
 | `policy_documents` | `slug`, `language`, `title` |
 | `policy_passages` | `document_id`, `heading`, `body`, `embedding`, `search_text` |
 | `conversations` | `customer_id`, `status`, `language` |
@@ -252,6 +252,9 @@ security. Every table has `id` (UUID) and `created_at`.
 | `audit_events` | `actor_kind`, `actor_id`, `action`, `object_id`, `run_id`; insert only |
 | `outbox_jobs` | `kind`, `payload`, `run_after`, `attempts`, `finished_at` |
 | `daily_spend` | `day` unique, `cost_usd` |
+
+Foreign keys between tenant tables include `sandbox_id`, because PostgreSQL checks
+foreign keys without row-level security.
 
 **Locking for BR-03 and BR-04:** a refund locks the customer row, then the order row,
 then checks the limits, always in that order. Parallel requests therefore wait instead
@@ -280,6 +283,9 @@ Base path `/v1`. Errors are `application/problem+json` with a stable `code`.
 | `GET /staff/runs/{id}` | Steps, cost and timing of a run |
 | `GET /staff/metrics` | Resolution, hand-over, cost, time |
 | `GET /health/live`, `GET /health/ready` | Health checks |
+
+Without a valid session cookie the answer is `401 SESSION_REQUIRED`. A change from
+another website's origin gets `403 ORIGIN_NOT_ALLOWED`.
 
 After a dropped SSE connection the browser reloads the conversation. Stored messages
 are the truth; the stream only makes it feel live.
@@ -357,7 +363,7 @@ resolvr-agent/
 │   ├── pyproject.toml
 │   ├── migrations/
 │   ├── src/resolvr/
-│   │   ├── domain/            refund_rules, order_status, money, run_limits
+│   │   ├── domain/            limits, shop, sandbox, refund_rules
 │   │   ├── application/       one file per use case, and ports/
 │   │   ├── infrastructure/    database/, claude/, embeddings/, payments/
 │   │   ├── agent/             run_loop, transcript, tools/, prompts/

@@ -14,8 +14,10 @@ from resolvr.settings import Settings
 
 
 def export_openapi(target: Path) -> None:
-    # Describing the routes never connects, so the address is a placeholder.
-    settings = Settings(database_url=SecretStr("postgresql+psycopg://unused"))
+    # Describing the routes never connects, so the addresses are placeholders.
+    settings = Settings(
+        database_url=SecretStr("postgresql+psycopg://unused"), web_origin="http://unused"
+    )
     document = create_app(settings).openapi()
     target.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n")
 

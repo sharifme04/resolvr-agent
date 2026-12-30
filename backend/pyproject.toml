@@ -74,6 +74,7 @@ layers = [
   "resolvr.api | (resolvr.worker)",
   "(resolvr.agent)",
   "resolvr.infrastructure",
-  "(resolvr.application)",
-  "(resolvr.domain)",
+  "resolvr.application",
+  "resolvr.demo",
+  "resolvr.domain",
 ]
