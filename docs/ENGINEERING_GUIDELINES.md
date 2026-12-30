@@ -24,7 +24,7 @@ on how to write code, this file wins.
 
 | Rule | Limit |
 |---|---|
-| A source file (Python, TypeScript, tests included) | **≤ 250 lines**, no exceptions except generated files. Aim for under 150. |
+| A source file (Python, TypeScript, tests included) | **At most 150 to 250 lines, by kind of file** (table below). Generated files are excluded. |
 | A function or component | ≤ 40 lines. Split a component into smaller components. |
 | Nesting inside a function | At most 3 levels. Guard clauses and early returns. |
 | Parameters | At most 4. More means a typed object. No boolean flag that switches behaviour: write two functions. |
@@ -32,7 +32,19 @@ on how to write code, this file wins.
 | A folder | Follows the plan's file map. No `misc`, `common`, `helpers` or `utils`. |
 | New abstraction | Only when a second real caller needs it, or to keep an outside service behind a port (§7). |
 
-When a file nears the limit, split it by responsibility, never into `_2` files.
+The line limit depends on what the file does:
+
+| Kind of file | Maximum lines |
+|---|---|
+| Domain rule, use case, agent tool, API route group, UI component | 150 |
+| Agent loop, database queries, outside-service adapter, page, any other source file | 200 |
+| Test, demo seed data | 250 |
+
+These are maximums, not targets: a 60-line file is better than a 150-line one.
+The limits are set per folder in one place, `scripts/check.sh`. They may be changed
+there and here together, with the reason in the commit, but never above 250.
+
+When a file nears its limit, split it by responsibility, never into `_2` files.
 A test file is split by the rule it proves (`test_refund_limits.py`,
 `test_refund_retries.py`).
 
@@ -218,7 +230,7 @@ These apply to everything the language model touches.
 
 - `scripts/check.sh` is green: format, lint, types, layers, tests, file size,
   translations.
-- Files ≤ 250 lines, functions short and flat, names clear, no magic numbers.
+- Files within the limit for their kind (§2), functions short and flat, names clear, no magic numbers.
 - New inputs are validated and limited; no private data in logs.
 - New strings exist in both languages; new colours have a light and a dark value.
 - Prompt, tool or model changed: the eval was run.
