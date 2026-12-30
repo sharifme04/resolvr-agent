@@ -1,12 +1,55 @@
 # resolvr-agent
 
+[![check](https://github.com/sharifme04/resolvr-agent/actions/workflows/check.yaml/badge.svg)](https://github.com/sharifme04/resolvr-agent/actions/workflows/check.yaml)
+
 An AI customer support agent for an online shop. It resolves tickets with real
 actions (order lookup, refunds, cancellations), asks a person to approve the
 risky ones, and has its safety limits enforced in code and tested.
 
-**Status:** planning. No code yet.
+**Status:** milestone M0 of 8. The foundation runs: API, database, web app and
+quality checks. The shop and the agent are not built yet.
 
 - [Architecture plan](docs/ARCHITECTURE_PLAN.md): what is built, and why
 - [Engineering guidelines](docs/ENGINEERING_GUIDELINES.md): how the code is written
 
 All shops, customers, orders and payments in this project are invented.
+
+## Run it
+
+You need Docker, [uv](https://docs.astral.sh/uv/), Node.js 24 and pnpm 10.
+
+**1. Database** (PostgreSQL on port 5433), from the project folder:
+
+```bash
+docker compose up --detach --wait
+```
+
+**2. Backend** (port 8000):
+
+```bash
+cd backend
+cp .env.example .env
+uv sync
+uv run alembic upgrade head
+uv run uvicorn --factory resolvr.api.app:create_app --reload
+```
+
+**3. Web app** (port 3000), in a second terminal:
+
+```bash
+cd web
+pnpm install
+pnpm dev
+```
+
+Open <http://127.0.0.1:3000>. The page should say that the server is working.
+
+## Check it
+
+```bash
+scripts/check.sh            # everything
+scripts/check.sh backend    # one part: rules, backend, web or contract
+```
+
+After changing an API route, run `scripts/generate_api_types.sh` to update the web
+app's types.

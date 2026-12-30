@@ -3,7 +3,7 @@
 **Product:** an AI support agent for an online shop that resolves tickets with real
 actions, inside limits that code enforces.
 **Stack:** Python (FastAPI, PostgreSQL + pgvector), Next.js (TypeScript), Claude API.
-**Status:** plan, no code yet. This file says *what* to build;
+**Status:** M0 is built (§15). This file says *what* to build;
 `ENGINEERING_GUIDELINES.md` says *how*.
 
 Build the milestones in §15 in order. If a table, route, tool or constant is
@@ -44,6 +44,8 @@ photo evidence, several cooperating agents, fine-tuning.
 | Embeddings | A small multilingual model run locally | No second paid API. Must handle Bangla; the choice is measured in M3. |
 | Background work | A PostgreSQL job table, claimed with `SKIP LOCKED` | No Redis or queue product needed at this size. |
 | Live updates | Server-sent events | Updates go one way, and SSE is simpler than WebSockets. |
+| Web styling | CSS Modules on theme tokens. No UI library. | Few screens, and the look stays consistent through the tokens. |
+| Language and theme choice | Cookies read by the server; no language in the URL | The first paint is already right, with no flash. |
 | Public demo | Each visitor gets a private sandbox shop, deleted after 24 hours | Visitors can play both customer and staff without seeing each other. |
 
 ## 3. Business rules
@@ -349,7 +351,7 @@ eval run prints its estimate and needs confirmation.
 resolvr-agent/
 ├── README.md
 ├── docs/                      this plan and the guidelines
-├── scripts/check.sh           the quality gate
+├── scripts/                   check.sh (the quality gate), database roles, API types
 ├── compose.yaml               PostgreSQL for development
 ├── backend/
 │   ├── pyproject.toml
@@ -367,7 +369,8 @@ resolvr-agent/
 ├── evals/                     cases/, graders/, reports/
 └── web/
     ├── src/app/               routes: chat, inbox, approvals, runs
-    ├── src/features/          chat/, inbox/, approvals/, runs/
+    ├── src/features/          start/, preferences/, chat/, inbox/, approvals/, runs/
+    ├── src/i18n/              languages and how one is chosen
     ├── src/components/ui/     shared components
     ├── src/lib/api/           generated types, client, event stream
     ├── src/theme/             tokens

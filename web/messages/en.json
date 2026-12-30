@@ -1,0 +1,30 @@
+{
+  "app": {
+    "name": "Resolvr",
+    "description": "An AI support agent that resolves tickets with real actions, inside limits that code enforces."
+  },
+  "start": {
+    "heading": "Customer support that gets things done",
+    "introduction": "Resolvr finds the order, reads the shop's policy and acts. Large refunds wait for a person to approve them.",
+    "stage": "This project is being built. The demo shop opens in a later version."
+  },
+  "server": {
+    "label": "Server",
+    "checking": "Checking…",
+    "ready": "Working",
+    "unavailable": "Not available. Start the backend, then reload this page."
+  },
+  "preferences": {
+    "language": "Language",
+    "theme": "Theme",
+    "system": "Same as device",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "error": {
+    "heading": "Something went wrong",
+    "retry": "Try again",
+    "notFound": "This page does not exist",
+    "home": "Go to the start page"
+  }
+}

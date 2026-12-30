@@ -1,0 +1,22 @@
+# PostgreSQL for development and CI. The passwords are for this local database only.
+name: resolvr
+
+services:
+  database:
+    image: pgvector/pgvector:1.0.0-pg17
+    environment:
+      POSTGRES_PASSWORD: local-superuser
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./scripts/database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: the temporary server that runs the init scripts has no TCP port.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "resolvr_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  database:

@@ -1,0 +1,79 @@
+[project]
+name = "resolvr"
+version = "0.1.0"
+description = "AI customer support agent with real actions, human approval and tested limits"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "alembic>=1.20,<2",
+  "fastapi>=0.170,<1",
+  "psycopg[binary]>=3.3,<4",
+  "pydantic-settings>=2.16,<3",
+  "sqlalchemy[asyncio]>=2.1,<3",
+  "uvicorn>=0.58,<1",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28,<1",
+  "import-linter>=2.18,<3",
+  "pyright>=1.1.414,<2",
+  "pytest>=9.2,<10",
+  "pytest-asyncio>=1.5,<2",
+  "ruff>=0.17.8,<0.18",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/resolvr"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "A", "ANN", "ARG", "ASYNC", "B", "BLE", "C4", "C90", "DTZ", "E", "ERA", "F", "FIX",
+  "I", "N", "PL", "PT", "RET", "RUF", "S", "SIM", "T20", "UP", "W",
+]
+
+[tool.ruff.lint.pylint]
+max-args = 4
+max-statements = 30
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert, and compare with the literal values they expect.
+"tests/**" = ["PLR2004", "S101"]
+
+[tool.pyright]
+include = ["src", "tests", "migrations"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.importlinter]
+root_package = "resolvr"
+
+[[tool.importlinter.contracts]]
+name = "Layers point inwards (guidelines §7)"
+type = "layers"
+# Brackets mark layers that later milestones add.
+layers = [
+  "resolvr.api | (resolvr.worker)",
+  "(resolvr.agent)",
+  "resolvr.infrastructure",
+  "(resolvr.application)",
+  "(resolvr.domain)",
+]
