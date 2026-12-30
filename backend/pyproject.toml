@@ -71,7 +71,8 @@ name = "Layers point inwards (guidelines §7)"
 type = "layers"
 # Brackets mark layers that later milestones add.
 layers = [
-  "resolvr.api | (resolvr.worker)",
+  "resolvr.api",
+  "resolvr.worker",
   "(resolvr.agent)",
   "resolvr.infrastructure",
   "resolvr.application",

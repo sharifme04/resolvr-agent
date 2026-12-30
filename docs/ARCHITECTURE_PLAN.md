@@ -3,7 +3,7 @@
 **Product:** an AI support agent for an online shop that resolves tickets with real
 actions, inside limits that code enforces.
 **Stack:** Python (FastAPI, PostgreSQL + pgvector), Next.js (TypeScript), Claude API.
-**Status:** M0 and M1 are built (§15). This file says *what* to build;
+**Status:** M0 to M2 are built (§15). This file says *what* to build;
 `ENGINEERING_GUIDELINES.md` says *how*.
 
 Build the milestones in §15 in order. If a table, route, tool or constant is
@@ -58,9 +58,9 @@ Tests name the rule they prove.
 | BR-02 | The model never sets an amount. It names order lines and quantities; the server computes the refund from what was paid. |
 | BR-03 | A quantity can never be refunded twice, whether requests are repeated, parallel or in different conversations. |
 | BR-04 | A refund is automatic only if it is ≤ `AUTO_REFUND_MAX` **and** the customer's automatic refunds in the last 30 days, including this one, are ≤ `AUTO_REFUND_30_DAY_MAX`. Otherwise it needs approval. |
-| BR-05 | Except for a cancellation (BR-06), a refund needs a delivered order, within `REFUND_WINDOW_DAYS` of delivery. Outside it the agent refuses or hands over; it cannot make an exception. |
+| BR-05 | Except for a cancellation (BR-06), a refund needs a delivered order, within `REFUND_WINDOW_DAYS` of delivery. Outside it the agent refuses or hands over; it cannot make an exception. A cancelled order has no window: its money is always owed. |
 | BR-06 | An order can be cancelled only before it ships. Its full payment is then refunded, under BR-04. |
-| BR-07 | Only staff approve or reject, exactly once, and the refund rules are checked again at that moment. |
+| BR-07 | Only staff approve or reject, exactly once, and the refund rules are checked again at that moment. The window counts from when the customer asked. |
 | BR-08 | The same refund sent to the payment provider again never pays twice. |
 | BR-09 | The agent says a refund is paid only when its status is `paid`. |
 | BR-10 | Statements about policy come from retrieved policy text and name the source. With no source, the agent says it does not know and offers a person. |
@@ -230,7 +230,7 @@ same key. A timeout is never treated as a failure, because the money may have mo
 
 ## 9. Data model
 
-Every table below except `sandboxes` and `daily_spend` has `sandbox_id` and row-level
+Every table below except `sandboxes`, `daily_spend` and `fake_provider_payments` has `sandbox_id` and row-level
 security. Every table has `id` (UUID) and `created_at`.
 
 | Table | Main columns |
@@ -246,22 +246,24 @@ security. Every table has `id` (UUID) and `created_at`.
 | `agent_runs` | `conversation_id`, `status`, `lease_until`, `model`, `prompt_version`, `cost_usd` |
 | `run_steps` | `run_id`, `position`, `kind`, `tool_name`, `outcome`, `duration_ms`, token counts |
 | `transcript_entries` | `conversation_id`, `position`, `role`, `content` (JSON), unique (`conversation_id`, `position`) |
-| `refunds` | `order_id`, `amount_minor`, `currency`, `reason`, `status`, `is_automatic`, `idempotency_key` unique |
+| `refunds` | `customer_id`, `order_id`, `amount_minor`, `currency`, `reason`, `status`, `is_automatic`, `idempotency_key` unique |
 | `refund_lines` | `refund_id`, `order_line_id`, `quantity`, `amount_minor` |
-| `approvals` | `refund_id` unique, `decision`, `decided_by`, `decided_at`, `note` |
+| `approvals` | `refund_id` unique, `cause`, `decision`, `decided_by`, `decided_at`, `note` |
 | `audit_events` | `actor_kind`, `actor_id`, `action`, `object_id`, `run_id`; insert only |
 | `outbox_jobs` | `kind`, `payload`, `run_after`, `attempts`, `finished_at` |
 | `daily_spend` | `day` unique, `cost_usd` |
+| `fake_provider_payments` | `idempotency_key`, `amount_minor`, `currency`: the invented payment company's own records |
 
 Foreign keys between tenant tables include `sandbox_id`, because PostgreSQL checks
 foreign keys without row-level security.
 
-**Locking for BR-03 and BR-04:** a refund locks the customer row, then the order row,
-then checks the limits, always in that order. Parallel requests therefore wait instead
+**Locking for BR-03 and BR-04:** a refund takes the customer's lock (an advisory
+lock), then the order row, then checks the limits, always in that order. Parallel requests therefore wait instead
 of both passing the check.
 
-The worker finds jobs across sandboxes through one narrow database function, then
-works inside the sandbox of that job.
+The worker finds jobs across sandboxes through one narrow database function,
+`claim_outbox_job`, then works inside the sandbox of that job. Claiming moves the job's
+`run_after` forward; that is the lease, so a job whose worker died is done again.
 
 ## 10. API
 
@@ -363,7 +365,7 @@ resolvr-agent/
 │   ├── pyproject.toml
 │   ├── migrations/
 │   ├── src/resolvr/
-│   │   ├── domain/            limits, shop, sandbox, refund_rules
+│   │   ├── domain/            limits, shop, sandbox, refund, refund_rules
 │   │   ├── application/       one file per use case, and ports/
 │   │   ├── infrastructure/    database/, claude/, embeddings/, payments/
 │   │   ├── agent/             run_loop, transcript, tools/, prompts/

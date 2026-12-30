@@ -34,7 +34,7 @@ def migrated_database_url() -> str:
     command.upgrade(Config(BACKEND / "alembic.ini"), "head")
     owner = create_sync_engine(OWNER_URL)
     with owner.begin() as connection:
-        connection.execute(text("TRUNCATE sandboxes CASCADE"))
+        connection.execute(text("TRUNCATE sandboxes, fake_provider_payments CASCADE"))
     owner.dispose()
     return APP_URL
 
@@ -57,7 +57,13 @@ async def owner_engine(migrated_database_url: str) -> AsyncGenerator[AsyncEngine
 
 @pytest.fixture
 async def client(migrated_database_url: str) -> AsyncGenerator[AsyncClient]:
-    app = create_app(Settings(database_url=SecretStr(migrated_database_url), web_origin=WEB_ORIGIN))
+    app = create_app(
+        Settings(
+            database_url=SecretStr(migrated_database_url),
+            web_origin=WEB_ORIGIN,
+            is_worker_enabled=False,
+        )
+    )
     async with (
         app.router.lifespan_context(app),
         AsyncClient(transport=ASGITransport(app), base_url="https://api.test") as client,

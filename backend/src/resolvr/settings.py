@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     """Where the web app is served from. Changes from any other origin are refused."""
     is_cookie_secure: bool = True
     """Off only for local work, where there is no HTTPS."""
+    is_worker_enabled: bool = True
+    """Off in tests that run background jobs themselves."""
 
 
 class MigrationSettings(BaseSettings):

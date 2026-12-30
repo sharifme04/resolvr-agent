@@ -6,9 +6,10 @@ An AI customer support agent for an online shop. It resolves tickets with real
 actions (order lookup, refunds, cancellations), asks a person to approve the
 risky ones, and has its safety limits enforced in code and tested.
 
-**Status:** milestone M1 of 8. The API opens a private demo shop with sample
-customers and orders, and tests prove that no visitor can reach another's data.
-Refunds, the agent and the chat are not built yet.
+**Status:** milestone M2 of 8. The API opens a private demo shop, and refunds work
+from request to payment: limits, staff approval, retries and an audit trail. Tests
+prove the rules with parallel requests, lost payment answers and other visitors'
+data. The agent and the chat are not built yet.
 
 - [Architecture plan](docs/ARCHITECTURE_PLAN.md): what is built, and why
 - [Engineering guidelines](docs/ENGINEERING_GUIDELINES.md): how the code is written
