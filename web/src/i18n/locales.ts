@@ -1,11 +1,15 @@
-export const LOCALES = ["en", "bn"] as const;
+export const LOCALES = ["en", "de", "bn"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "locale";
 
 /** Each language in its own script, so it can be found without reading the other. */
-export const LOCALE_NAMES: Record<Locale, string> = { en: "English", bn: "বাংলা" };
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: "English",
+  de: "Deutsch",
+  bn: "বাংলা",
+};
 
 export function isLocale(value: string | undefined): value is Locale {
   return LOCALES.some((locale) => locale === value);

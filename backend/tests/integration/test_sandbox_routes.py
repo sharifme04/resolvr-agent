@@ -35,7 +35,13 @@ async def test_a_visitor_sees_the_customers_of_their_own_sandbox(client: AsyncCl
     await client.post("/v1/sandboxes")
     second = (await client.get("/v1/customers")).json()["items"]
 
-    names = ["Farhana Akter", "Imran Chowdhury", "Nadia Rahman", "Tanvir Hasan"]
+    names = [
+        "Farhana Akter",
+        "Imran Chowdhury",
+        "Lena Hoffmann",
+        "Nadia Rahman",
+        "Tanvir Hasan",
+    ]
     assert [customer["name"] for customer in first] == names
     assert [customer["name"] for customer in second] == names
     assert not {c["id"] for c in first} & {c["id"] for c in second}

@@ -213,7 +213,7 @@ export interface components {
          * Language
          * @enum {string}
          */
-        Language: "en" | "bn";
+        Language: "en" | "de" | "bn";
         /** ProblemDetails */
         ProblemDetails: {
             /** Code */

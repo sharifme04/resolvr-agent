@@ -9,6 +9,7 @@ describe("preferredLocale", () => {
 
   it("uses the browser's first supported language", () => {
     expect(preferredLocale(undefined, "fr-FR,bn-BD;q=0.8,en;q=0.5")).toBe("bn");
+    expect(preferredLocale(undefined, "de-AT,en;q=0.5")).toBe("de");
   });
 
   it("falls back to English", () => {

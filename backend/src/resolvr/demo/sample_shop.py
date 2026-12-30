@@ -71,6 +71,12 @@ _CUSTOMERS: Final = (
             _SampleOrder(_DELIVERED, 7, (("Table fan", 1, 195_000),)),
         ),
     ),
+    # One order with a small and a large product, for a customer who writes German.
+    _SampleCustomer(
+        "Lena Hoffmann",
+        Language.GERMAN,
+        (_SampleOrder(_DELIVERED, 5, (("Tea set", 1, 160_000), ("Headphones", 1, 420_000))),),
+    ),
 )
 
 

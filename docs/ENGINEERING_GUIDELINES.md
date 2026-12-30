@@ -176,15 +176,15 @@ These apply to everything the language model touches.
 
 ## 9. Languages, theme and accessibility from day one
 
-- English and Bangla from the first screen. Every string is a translation key, and
-  a key missing from one language fails `check.sh`.
+- English, German and Bangla from the first screen. Every string is a translation key, and
+  a key missing from any language fails `check.sh`.
 - Numbers, money and dates are formatted by `Intl` with the active locale.
 - Light and dark themes. Colours, sizes, spacing and radii come only from tokens.
 - The look is flat: hairline borders, small corners, no shadows, no pill shapes.
 - WCAG AA contrast, full keyboard use, visible focus. New chat messages are
   announced to screen readers.
 - A status is always a word or icon as well as a colour.
-- A screen is done only after it was seen in both themes, both languages and at
+- A screen is done only after it was seen in both themes, every language and at
   phone width.
 
 ## 10. Dependencies
@@ -232,7 +232,7 @@ These apply to everything the language model touches.
   translations.
 - Files within the limit for their kind (§2), functions short and flat, names clear, no magic numbers.
 - New inputs are validated and limited; no private data in logs.
-- New strings exist in both languages; new colours have a light and a dark value.
+- New strings exist in every language; new colours have a light and a dark value.
 - Prompt, tool or model changed: the eval was run.
 - The plan is updated if behaviour changed.
 

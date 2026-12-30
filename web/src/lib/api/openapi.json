@@ -217,6 +217,7 @@
       "Language": {
         "enum": [
           "en",
+          "de",
           "bn"
         ],
         "title": "Language",

@@ -1,0 +1,30 @@
+{
+  "app": {
+    "name": "Resolvr",
+    "description": "Ein KI-Support-Agent, der Anliegen mit echten Aktionen löst, innerhalb von Grenzen, die der Code durchsetzt."
+  },
+  "start": {
+    "heading": "Kundenservice, der Dinge erledigt",
+    "introduction": "Resolvr findet die Bestellung, liest die Regeln des Shops und handelt. Große Erstattungen warten auf die Freigabe durch einen Menschen.",
+    "stage": "Dieses Projekt entsteht gerade. Der Demo-Shop öffnet in einer späteren Version."
+  },
+  "server": {
+    "label": "Server",
+    "checking": "Wird geprüft…",
+    "ready": "Läuft",
+    "unavailable": "Nicht erreichbar. Starten Sie das Backend und laden Sie die Seite neu."
+  },
+  "preferences": {
+    "language": "Sprache",
+    "theme": "Design",
+    "system": "Wie das Gerät",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "error": {
+    "heading": "Etwas ist schiefgegangen",
+    "retry": "Noch einmal versuchen",
+    "notFound": "Diese Seite gibt es nicht",
+    "home": "Zur Startseite"
+  }
+}

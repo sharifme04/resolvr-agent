@@ -8,6 +8,7 @@ from uuid import UUID
 
 class Language(StrEnum):
     ENGLISH = "en"
+    GERMAN = "de"
     BANGLA = "bn"
 
 

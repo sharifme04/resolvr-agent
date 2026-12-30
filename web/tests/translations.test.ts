@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import bn from "../messages/bn.json";
+import de from "../messages/de.json";
 import en from "../messages/en.json";
 
 type MessageTree = { readonly [key: string]: string | MessageTree };
@@ -19,12 +20,17 @@ function keys(tree: MessageTree): string[] {
 }
 
 describe("translations", () => {
-  it("have the same keys in every language", () => {
-    expect(keys(bn)).toEqual(keys(en));
+  it.each([
+    ["German", de],
+    ["Bangla", bn],
+  ])("have the same keys in %s as in English", (_, messages) => {
+    expect(keys(messages)).toEqual(keys(en));
   });
 
   it("are never empty", () => {
-    const blank = [...entries(en), ...entries(bn)].filter(([, value]) => !value.trim());
+    const blank = [en, de, bn].flatMap((messages) =>
+      entries(messages).filter(([, value]) => !value.trim()),
+    );
     expect(blank).toEqual([]);
   });
 });

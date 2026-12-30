@@ -3,7 +3,7 @@
 **Product:** an AI support agent for an online shop that resolves tickets with real
 actions, inside limits that code enforces.
 **Stack:** Python (FastAPI, PostgreSQL + pgvector), Next.js (TypeScript), Claude API.
-**Status:** M0 to M2 are built (§15). This file says *what* to build;
+**Status:** M0 to M3 are built (§15). This file says *what* to build;
 `ENGINEERING_GUIDELINES.md` says *how*.
 
 Build the milestones in §15 in order. If a table, route, tool or constant is
@@ -13,7 +13,8 @@ missing here, add it here first.
 
 ## 1. Summary
 
-A customer writes "my order arrived broken, I want a refund", in English or Bangla.
+A customer writes "my order arrived broken, I want a refund", in English,
+German or Bangla.
 The agent finds the order, reads the shop's policy and acts:
 
 - a small refund that follows the rules is paid at once;
@@ -40,8 +41,9 @@ photo evidence, several cooperating agents, fine-tuning.
 | Approval | The tool answers "waiting for approval" at once and the run ends | Approval can take hours. No run or open tool call is left hanging. |
 | Model | `claude-opus-5-6`, effort `medium`, set by configuration | Start with quality. Move to a cheaper model only if evals show it holds (§12). |
 | Model access | Behind a `LanguageModel` port | Tests use a scripted fake. Not a promise that every provider works. |
-| Search | PostgreSQL: pgvector plus full-text | One database. The policy set is small. |
-| Embeddings | A small multilingual model run locally | No second paid API. Must handle Bangla; the choice is measured in M3. |
+| Languages | English, German and Bangla, everywhere: web, policies, replies | Owner's choice. |
+| Search | By meaning, with pgvector in PostgreSQL. No full-text search. | Adding full-text did not improve the measured result (`backend/evals/retrieval/report.md`). |
+| Embeddings | `multilingual-e5-small`, 8-bit, run locally | No second paid API, 118 MB, and it handles all three languages. |
 | Background work | A PostgreSQL job table, claimed with `SKIP LOCKED` | No Redis or queue product needed at this size. |
 | Live updates | Server-sent events | Updates go one way, and SSE is simpler than WebSockets. |
 | Web styling | CSS Modules on theme tokens. No UI library. | Few screens, and the look stays consistent through the tokens. |
@@ -84,7 +86,7 @@ Tests name the rule they prove.
 | Refund | `refund` | Money going back for named order lines. |
 | Approval | `approval` | A staff decision on one refund. |
 | Hand-over | `handover` | Passing a conversation from the agent to a person. |
-| Policy | `policy_document` | A shop rule text the agent can search. |
+| Policy passage | `policy_passage` | A shop rule text the agent can search. |
 
 ## 5. Constants
 
@@ -200,9 +202,10 @@ system-role note, so customer text cannot imitate it.
 
 ### 7.5 Policy search
 
-Policies are Markdown in English and Bangla, split by heading. Search combines vector
-and full-text results by rank. The set of test questions in M3 decides the embedding
-model and passage count; if plain full-text is as good, the vectors are removed.
+Policies are Markdown in English, German and Bangla, split by heading. They are the same for
+every sandbox and read-only for the app. A search returns the 5 best passages, each in
+the language that matched best. Romanized Bangla is found less often, so the agent is told
+to write its search question in English, German or Bangla script.
 
 ## 8. State machines
 
@@ -230,7 +233,7 @@ same key. A timeout is never treated as a failure, because the money may have mo
 
 ## 9. Data model
 
-Every table below except `sandboxes`, `daily_spend` and `fake_provider_payments` has `sandbox_id` and row-level
+Every table below except `sandboxes`, `daily_spend`, `policy_passages` and `fake_provider_payments` has `sandbox_id` and row-level
 security. Every table has `id` (UUID) and `created_at`.
 
 | Table | Main columns |
@@ -239,8 +242,7 @@ security. Every table has `id` (UUID) and `created_at`.
 | `customers` | `name`, `language` |
 | `orders` | `customer_id`, `number`, `status`, `currency`, `paid_minor`, `placed_at`, `delivered_at` |
 | `order_lines` | `order_id`, `position`, `title`, `quantity`, `paid_minor` (for the whole line) |
-| `policy_documents` | `slug`, `language`, `title` |
-| `policy_passages` | `document_id`, `heading`, `body`, `embedding`, `search_text` |
+| `policy_passages` | `source` (for example `refunds/time-limit`), `language`, `title`, `heading`, `body`, `embedding` |
 | `conversations` | `customer_id`, `status`, `language` |
 | `messages` | `conversation_id`, `author`, `body`, `sources` |
 | `agent_runs` | `conversation_id`, `status`, `lease_until`, `model`, `prompt_version`, `cost_usd` |
@@ -317,7 +319,7 @@ is a business risk accepted by the shop and bounded by the 30-day total.
 
 Tests prove the limits hold. Evals measure whether the agent **decides well**.
 
-**100 cases**, in English, Bangla and romanized Bangla. Each has a starting shop,
+**100 cases**, in English, German, Bangla and romanized Bangla. Each has a starting shop,
 customer messages and the expected end state.
 
 | Group | Cases |
@@ -371,10 +373,10 @@ resolvr-agent/
 │   │   ├── agent/             run_loop, transcript, tools/, prompts/
 │   │   ├── worker/            job_loop, one file per job kind
 │   │   ├── api/               one file per route group, problem_details
-│   │   ├── demo/              sandbox seed data
+│   │   ├── demo/              the sample shop and its policies
 │   │   └── settings.py
-│   └── tests/                 unit/, integration/, agent/
-├── evals/                     cases/, graders/, reports/
+│   ├── evals/                 retrieval/, agent/: questions, graders, reports
+│   └── tests/                 unit/, integration/, support/
 └── web/
     ├── src/app/               routes: chat, inbox, approvals, runs
     ├── src/features/          start/, preferences/, chat/, inbox/, approvals/, runs/
@@ -382,7 +384,7 @@ resolvr-agent/
     ├── src/components/ui/     shared components
     ├── src/lib/api/           generated types, client, event stream
     ├── src/theme/             tokens
-    ├── messages/              en.json, bn.json
+    ├── messages/              en.json, de.json, bn.json
     └── tests/
 ```
 
@@ -409,7 +411,7 @@ Each ends with a running app, a green `check.sh` and updated documents.
 | M0 | Repository, `check.sh`, CI, database, empty API and web; languages and theme | A fresh clone starts by following the README; CI is green |
 | M1 | Shop: sandboxes, customers, orders, seed data, row-level security | BR-15 is tested, including a query with its filter left out |
 | M2 | Refunds without AI: rules, approvals, fake payments, outbox, audit | BR-02 to BR-08 pass, with parallel requests and provider timeouts |
-| M3 | Policies and search | Retrieval measured in both languages; embedding decision recorded |
+| M3 | Policies and search | Retrieval measured in every language; embedding decision recorded |
 | M4 | Agent: loop, tools, transcript, limits, recovery | A killed worker resumes with no double action; BR-01, BR-09 to BR-13 pass |
 | M5 | Web: chat, inbox, approvals, run detail | Main flows pass in a browser, in both themes and languages |
 | M6 | Evals: 100 cases, graders, first report | Baseline committed; targets set; models compared |
