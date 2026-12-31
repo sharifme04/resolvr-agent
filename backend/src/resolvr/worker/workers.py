@@ -15,6 +15,7 @@ from resolvr.application.record_refund import SEND_REFUND_JOB
 from resolvr.application.send_message import RUN_AGENT_JOB
 from resolvr.application.send_refund import send_refund
 from resolvr.infrastructure.database.job_queue import Job, JobQueue
+from resolvr.worker.cleanup_loop import keep_cleaning
 from resolvr.worker.job_loop import JobHandler, run_jobs
 
 WORKER_COUNT: Final = 4
@@ -46,6 +47,7 @@ async def running_workers(
 ) -> AsyncGenerator[None]:
     queue = JobQueue(engine)
     workers = [asyncio.create_task(run_jobs(queue, handlers)) for _ in range(WORKER_COUNT)]
+    workers.append(asyncio.create_task(keep_cleaning(engine)))
     try:
         yield
     finally:

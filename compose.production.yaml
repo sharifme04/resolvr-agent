@@ -1,0 +1,89 @@
+# The public demo on one server. How to use it: docs/DEPLOYMENT.md
+name: resolvr-production
+
+services:
+  database:
+    image: pgvector/pgvector:1.0.0-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./scripts/database/create_production.sh:/docker-entrypoint-initdb.d/create.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "resolvr"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: backend
+    command: ["sh", "-c", "alembic upgrade head && python -m resolvr.load_policies"]
+    environment:
+      RESOLVR_OWNER_DATABASE_URL: postgresql+psycopg://resolvr_owner:${OWNER_PASSWORD:?}@database/resolvr
+    depends_on:
+      database: { condition: service_healthy }
+
+  api:
+    build: backend
+    restart: unless-stopped
+    environment:
+      RESOLVR_DATABASE_URL: postgresql+psycopg://resolvr_app:${APP_PASSWORD:?}@database/resolvr
+      RESOLVR_WEB_ORIGIN: https://${DOMAIN:?}
+      RESOLVR_MODEL: ${RESOLVR_MODEL:?}
+      RESOLVR_DAILY_CAP_USD: ${RESOLVR_DAILY_CAP_USD:?}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/v1/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+
+  web:
+    build: web
+    restart: unless-stopped
+    environment:
+      RESOLVR_API_ORIGIN: http://api:8000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then((a) => process.exit(a.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+
+  # The only service that the internet can reach.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    volumes:
+      - ./scripts/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+
+  backup:
+    image: pgvector/pgvector:1.0.0-pg17
+    restart: unless-stopped
+    entrypoint: ["bash", "/backup.sh"]
+    environment:
+      PGHOST: database
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - ./scripts/database/backup.sh:/backup.sh:ro
+      - backups:/backups
+    # Before that there is nothing worth keeping.
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  database:
+  certificates:
+  backups:

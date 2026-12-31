@@ -281,6 +281,7 @@
           "model_unavailable",
           "model_refused",
           "internal_error",
+          "daily_limit",
           "refund_failed",
           "staff_took_over"
         ],
@@ -1302,6 +1303,16 @@
               }
             },
             "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "summary": "Create Sandbox",

@@ -80,3 +80,9 @@ async def test_only_the_web_app_s_origin_may_change_something(
     if status == 403:
         assert response.json()["code"] == "ORIGIN_NOT_ALLOWED"
         assert "set-cookie" not in response.headers
+
+
+async def test_one_address_can_open_only_so_many_shops(client: AsyncClient) -> None:
+    answers = [await client.post("/v1/sandboxes") for _ in range(11)]
+    assert [answer.status_code for answer in answers] == [201] * 10 + [429]
+    assert answers[-1].json()["code"] == "TOO_MANY_REQUESTS"

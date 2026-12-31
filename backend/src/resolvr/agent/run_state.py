@@ -5,6 +5,7 @@ in the middle.
 """
 
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Final
 from uuid import UUID, uuid4
 
@@ -98,6 +99,11 @@ async def read_run(
             await work.runs.finish(run.id, RunStatus.HANDED_OVER, "staff_took_over")
             return None
         return await work.transcripts.read(run.conversation.id), await work.runs.use(run.id)
+
+
+async def spent_today_usd(open_work: OpenUnitOfWork, run: ActiveRun) -> Decimal:
+    async with open_work(run.sandbox_id) as work:
+        return await work.runs.spent_today_usd()
 
 
 async def save_progress(open_work: OpenUnitOfWork, run: ActiveRun, progress: Progress) -> None:

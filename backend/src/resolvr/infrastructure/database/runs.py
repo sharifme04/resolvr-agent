@@ -1,6 +1,7 @@
 """The agent's runs and their steps inside one transaction."""
 
 from dataclasses import asdict
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy import text
@@ -34,6 +35,15 @@ _ADD_STEP = text("""
                            input_tokens, cached_tokens, output_tokens, cost_usd)
     VALUES (current_sandbox_id(), :run_id, :kind, :tool_name, :outcome, :duration_ms,
             :input_tokens, :cached_tokens, :output_tokens, :cost_usd)
+""")
+
+_ADD_SPEND = text("""
+    INSERT INTO daily_spend (day, cost_usd) VALUES (current_date, :cost_usd)
+    ON CONFLICT (day) DO UPDATE SET cost_usd = daily_spend.cost_usd + excluded.cost_usd
+""")
+
+_SPENT_TODAY = text("""
+    SELECT coalesce((SELECT cost_usd FROM daily_spend WHERE day = current_date), 0)
 """)
 
 _USE = text("""
@@ -72,6 +82,11 @@ class PostgresRuns:
     async def add_step(self, run_id: UUID, step: Step) -> None:
         values = asdict(step) | {"run_id": run_id, "kind": step.kind.value}
         await self._connection.execute(_ADD_STEP, values)
+        if step.cost_usd:
+            await self._connection.execute(_ADD_SPEND, {"cost_usd": step.cost_usd})
+
+    async def spent_today_usd(self) -> Decimal:
+        return (await self._connection.execute(_SPENT_TODAY)).scalar_one()
 
     async def use(self, run_id: UUID) -> RunUse:
         row = (await self._connection.execute(_USE, {"id": run_id})).one()

@@ -49,6 +49,7 @@ class HandoverReason(StrEnum):
     MODEL_UNAVAILABLE = "model_unavailable"
     MODEL_REFUSED = "model_refused"
     INTERNAL_ERROR = "internal_error"
+    DAILY_LIMIT = "daily_limit"
     REFUND_FAILED = "refund_failed"
     STAFF_TOOK_OVER = "staff_took_over"
 

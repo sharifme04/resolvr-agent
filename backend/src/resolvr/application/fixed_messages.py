@@ -8,6 +8,7 @@ from resolvr.domain.shop import Language
 
 class FixedMessage(StrEnum):
     HANDED_OVER = "handed_over"
+    DAILY_LIMIT = "daily_limit"
     AGENT_CONTINUES = "agent_continues"
     CLOSED = "closed"
     REFUND_PAID = "refund_paid"
@@ -21,6 +22,15 @@ _TEXTS: Final = {
         "this chat.",
         Language.GERMAN: "Ab hier übernimmt ein Mitarbeiter und antwortet Ihnen in diesem Chat.",
         Language.BANGLA: "এখান থেকে আমাদের একজন কর্মী দায়িত্ব নিচ্ছেন। তিনি এই চ্যাটেই আপনাকে উত্তর দেবেন।",
+    },
+    FixedMessage.DAILY_LIMIT: {
+        Language.ENGLISH: "This demo has used its AI budget for today, so the assistant cannot "
+        "answer. Please try again tomorrow. Staff can still answer in this chat.",
+        Language.GERMAN: "Diese Demo hat ihr KI-Budget für heute verbraucht, daher kann der "
+        "Assistent nicht antworten. Bitte versuchen Sie es morgen wieder. Das Personal kann in "
+        "diesem Chat weiterhin antworten.",
+        Language.BANGLA: "আজকের জন্য এই ডেমোর এআই বাজেট শেষ, তাই সহকারী উত্তর দিতে পারছে না। আগামীকাল আবার "
+        "চেষ্টা করুন। কর্মীরা এই চ্যাটে এখনো উত্তর দিতে পারবেন।",
     },
     FixedMessage.AGENT_CONTINUES: {
         Language.ENGLISH: "Our assistant continues from here.",

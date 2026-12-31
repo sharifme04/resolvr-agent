@@ -104,7 +104,8 @@ Starting values, kept in `domain/limits.py`. Money is in poisha (BDT minor units
 | `MESSAGE_MAX_CHARS` | 4000 |
 | `SANDBOX_TTL_HOURS` | 24 |
 | `SANDBOX_MAX_MESSAGES` | 30 |
-| `DAILY_SPEND_CAP_USD` | set by the owner before the public demo |
+| `RESOLVR_DAILY_CAP_USD` (a setting) | 5; the owner sets it for the public demo |
+| `RESOLVR_SANDBOXES_PER_HOUR`, `RESOLVR_CHANGES_PER_MINUTE` (settings) | 10 and 60 for each network address |
 
 ## 6. System overview
 
@@ -366,9 +367,10 @@ eval run prints its estimate and needs confirmation.
 ```text
 resolvr-agent/
 ├── README.md
-├── docs/                      this plan and the guidelines
+├── docs/                      this plan, the guidelines, deployment
 ├── scripts/                   check.sh (the quality gate), database roles, API types
 ├── compose.yaml               PostgreSQL for development
+├── compose.production.yaml    the public demo (docs/DEPLOYMENT.md)
 ├── backend/
 │   ├── pyproject.toml
 │   ├── migrations/

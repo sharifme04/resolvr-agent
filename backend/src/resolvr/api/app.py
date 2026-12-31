@@ -18,12 +18,15 @@ from resolvr.api import (
 from resolvr.api.background import BuildJobHandlers, build_job_handlers
 from resolvr.api.origin_check import require_own_origin
 from resolvr.api.problem_details import install_problem_details
+from resolvr.api.rate_limit import RateLimit, limit_changes
 from resolvr.infrastructure.database.engine import create_engine
 from resolvr.infrastructure.live_updates import LiveUpdateHub
 from resolvr.settings import Settings
 from resolvr.worker.workers import running_workers
 
 API_PREFIX: Final = "/v1"
+MINUTE_SECONDS: Final = 60
+HOUR_SECONDS: Final = 3_600
 ROUTE_GROUPS: Final = (
     health_routes,
     sandbox_routes,
@@ -57,8 +60,11 @@ def create_app(
     app.state.engine = engine
     app.state.live_updates = live_updates
     app.state.settings = settings
+    app.state.sandbox_limit = RateLimit(settings.sandboxes_per_hour, HOUR_SECONDS)
+    app.state.change_limit = RateLimit(settings.changes_per_minute, MINUTE_SECONDS)
     install_problem_details(app)
-    versioned = APIRouter(prefix=API_PREFIX, dependencies=[Depends(require_own_origin)])
+    guards = [Depends(require_own_origin), Depends(limit_changes)]
+    versioned = APIRouter(prefix=API_PREFIX, dependencies=guards)
     for routes in ROUTE_GROUPS:
         versioned.include_router(routes.router)
     app.include_router(versioned)

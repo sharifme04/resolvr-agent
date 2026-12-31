@@ -36,4 +36,4 @@ def build_agent_runner(settings: Settings, engine: AsyncEngine, live: LiveUpdate
     key = settings.anthropic_api_key
     client = AsyncAnthropic(api_key=key.get_secret_value() if key else None)
     model = ClaudeModel(client, settings.model, settings.effort)
-    return AgentRunner(open_work, model, tools, live)
+    return AgentRunner(open_work, model, tools, live, settings.daily_cap_usd)

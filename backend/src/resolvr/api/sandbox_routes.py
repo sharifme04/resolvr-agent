@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel
 
 from resolvr.api.problem_details import ProblemDetails
+from resolvr.api.rate_limit import limit_new_sandboxes
 from resolvr.api.session import set_session_cookie
 from resolvr.api.stores import sandbox_store
 from resolvr.application.ports.sandbox_store import SandboxStore
@@ -23,7 +24,11 @@ class SandboxView(BaseModel):
 @router.post(
     "",
     status_code=HTTPStatus.CREATED,
-    responses={HTTPStatus.FORBIDDEN: {"model": ProblemDetails}},
+    dependencies=[Depends(limit_new_sandboxes)],
+    responses={
+        HTTPStatus.FORBIDDEN: {"model": ProblemDetails},
+        HTTPStatus.TOO_MANY_REQUESTS: {"model": ProblemDetails},
+    },
 )
 async def create_sandbox(
     request: Request,

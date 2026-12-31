@@ -28,6 +28,8 @@ async def hand_over(
         return
     await work.conversations.change_status(conversation.id, ConversationStatus.WITH_STAFF)
     await work.conversations.note_handover(conversation.id, handover.reason, handover.summary)
-    words = fixed_text(FixedMessage.HANDED_OVER, conversation.language)
+    is_daily_limit = handover.reason is HandoverReason.DAILY_LIMIT
+    message = FixedMessage.DAILY_LIMIT if is_daily_limit else FixedMessage.HANDED_OVER
+    words = fixed_text(message, conversation.language)
     await work.conversations.add_message(uuid4(), conversation.id, Author.SYSTEM, Reply(words))
     await work.record(actor, "conversation_handed_over", conversation.id)

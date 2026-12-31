@@ -19,6 +19,11 @@ for (const { language, theme, size } of LOOKS) {
   }, testInfo) => {
     // Six screens, each with a full accessibility check.
     test.slow();
+    // The security policy reports a blocked script or style here.
+    const errors: string[] = [];
+    page.on("console", (entry) => {
+      if (entry.type() === "error") errors.push(entry.text());
+    });
     await page.setViewportSize(size);
     const id = await openChat(page, "Tanvir Hasan");
     await write(page, "My watch is broken");
@@ -40,6 +45,8 @@ for (const { language, theme, size } of LOOKS) {
       const name = `${language}-${theme}-${size.width}${path.replaceAll("/", "_").replace(id, "id")}`;
       await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
     }
+    // Before a shop is open, the start page is told so with a 401.
+    expect(errors.filter((words) => !words.includes("401"))).toEqual([]);
   });
 }
 

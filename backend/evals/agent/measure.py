@@ -30,13 +30,15 @@ from resolvr.settings import Settings
 
 REPORTS: Final = Path(__file__).parent / "reports"
 AT_ONCE: Final = 4
+# `--max-cost` is the limit here; the demo's daily cap must not cut a measurement short.
+_NO_DAILY_CAP: Final = Decimal(1_000_000)
 # A ticket of 4 calls, as if nothing were cached. The real cost should be lower.
 _TYPICAL_CASE: Final = TokenUse(fresh_input=32_000, cache_write=0, cached_input=0, output=1_500)
 
 
 async def measure(options: argparse.Namespace) -> None:
     # pyright cannot see that the environment supplies the required values.
-    settings = Settings(model=options.model)  # pyright: ignore[reportCallIssue]
+    settings = Settings(model=options.model, daily_cap_usd=_NO_DAILY_CAP)  # pyright: ignore[reportCallIssue]
     engine = create_engine(settings.database_url.get_secret_value())
     cases = [case for case in read_cases() if options.group in (None, case.group)]
     cases = cases[: options.limit] * options.repeat

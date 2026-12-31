@@ -22,7 +22,12 @@ export default defineConfig({
       command:
         "uv run uvicorn --factory tests.support.browser_app:create_browser_app --port 8100",
       cwd: "../backend",
-      env: { RESOLVR_WEB_ORIGIN: WEB },
+      env: {
+        RESOLVR_WEB_ORIGIN: WEB,
+        // All tests come from one address.
+        RESOLVR_SANDBOXES_PER_HOUR: "1000",
+        RESOLVR_CHANGES_PER_MINUTE: "1000",
+      },
       url: `${API}/v1/health/ready`,
     },
     {

@@ -7,6 +7,7 @@ alone. A run that was interrupted anywhere therefore continues by running this a
 import asyncio
 import time
 from dataclasses import dataclass
+from decimal import Decimal
 from uuid import UUID
 
 from resolvr.agent.prompts.system_prompt import SYSTEM_PROMPT
@@ -18,6 +19,7 @@ from resolvr.agent.run_state import (
     finish_with_reply,
     read_run,
     save_progress,
+    spent_today_usd,
 )
 from resolvr.agent.tool import ToolResult
 from resolvr.agent.tool_box import MILLISECONDS, ToolBox
@@ -38,6 +40,7 @@ from resolvr.domain.conversation import HandoverReason, RunUse
 LIMIT_REACHED = Handover(
     HandoverReason.RUN_LIMIT, "The agent reached its limit before it could finish."
 )
+DAILY_LIMIT_REACHED = Handover(HandoverReason.DAILY_LIMIT, "Today's AI budget is used up.")
 MODEL_UNAVAILABLE = Handover(HandoverReason.MODEL_UNAVAILABLE, "The model could not be reached.")
 MODEL_REFUSED = Handover(HandoverReason.MODEL_REFUSED, "The language model declined to answer.")
 INTERNAL_ERROR = Handover(HandoverReason.INTERNAL_ERROR, "The agent failed several times in a row.")
@@ -49,6 +52,7 @@ class AgentRunner:
     model: LanguageModel
     tools: ToolBox
     live: LiveUpdates
+    daily_cap_usd: Decimal
 
     async def run(self, sandbox_id: UUID, run_id: UUID) -> None:
         run = await begin_run(self.open_work, sandbox_id, run_id, self.model.name)
@@ -71,8 +75,8 @@ class AgentRunner:
         transcript, use = stored
         if calls := open_calls(transcript):
             return await self._run_tools(run, calls)
-        if use.is_exhausted:
-            return await self._hand_over(run, LIMIT_REACHED)
+        if limit := await self._reached_limit(run, use):
+            return await self._hand_over(run, limit)
         started = time.monotonic()
         try:
             answer = await self._ask_model(run, transcript, use)
@@ -82,6 +86,12 @@ class AgentRunner:
             return await self._hand_over(run, MODEL_UNAVAILABLE)
         duration = round((time.monotonic() - started) * MILLISECONDS)
         return await self._use_answer(run, transcript, answer, duration)
+
+    async def _reached_limit(self, run: ActiveRun, use: RunUse) -> Handover | None:
+        if use.is_exhausted:
+            return LIMIT_REACHED
+        is_spent = await spent_today_usd(self.open_work, run) >= self.daily_cap_usd
+        return DAILY_LIMIT_REACHED if is_spent else None
 
     async def _ask_model(
         self, run: ActiveRun, transcript: list[TranscriptEntry], use: RunUse

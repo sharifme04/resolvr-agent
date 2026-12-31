@@ -1,6 +1,7 @@
 """A conversation between a test's customer and the agent."""
 
 from dataclasses import dataclass
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -23,6 +24,8 @@ from tests.support.embedder import WordEmbedder
 from tests.support.model import ScriptedModel
 from tests.support.shop import TestShop
 
+UNLIMITED_USD = Decimal(1_000_000)
+
 
 def agent_runner(
     engine: AsyncEngine, model: LanguageModel, live: LiveUpdateHub | None = None
@@ -31,7 +34,7 @@ def agent_runner(
     open_work = unit_of_work_opener(engine, live)
     policies = PostgresPolicySearch(engine, WordEmbedder())
     tools = build_tool_box(open_work, PostgresOrderReader(engine), policies)
-    return AgentRunner(open_work, model, tools, live)
+    return AgentRunner(open_work, model, tools, live, UNLIMITED_USD)
 
 
 @dataclass(frozen=True)

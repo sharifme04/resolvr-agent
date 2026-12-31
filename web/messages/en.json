@@ -107,7 +107,8 @@
       "model_refused": "The AI model declined to answer.",
       "internal_error": "The assistant failed several times.",
       "refund_failed": "A refund could not be paid.",
-      "staff_took_over": "Staff took the conversation over."
+      "staff_took_over": "Staff took the conversation over.",
+      "daily_limit": "Today's AI budget of the demo is used up."
     }
   },
   "approvals": {
@@ -158,6 +159,7 @@
     "CONVERSATION_NOT_WITH_STAFF": "Take the conversation over first.",
     "STATUS_CHANGE_NOT_POSSIBLE": "Someone changed this conversation already.",
     "ALREADY_DECIDED": "Someone decided this already.",
-    "APPROVAL_NOT_FOUND": "This approval no longer exists."
+    "APPROVAL_NOT_FOUND": "This approval no longer exists.",
+    "TOO_MANY_REQUESTS": "Too many attempts from your network. Please wait a little and try again."
   }
 }

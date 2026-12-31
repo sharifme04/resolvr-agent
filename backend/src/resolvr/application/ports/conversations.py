@@ -95,6 +95,10 @@ class Runs(Protocol):
 
     async def use(self, run_id: UUID) -> RunUse: ...
 
+    async def spent_today_usd(self) -> Decimal:
+        """What all sandboxes together have spent today (BR-16)."""
+        ...
+
 
 class Transcripts(Protocol):
     async def read(self, conversation_id: UUID) -> list[TranscriptEntry]: ...

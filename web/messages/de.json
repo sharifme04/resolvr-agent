@@ -107,7 +107,8 @@
       "model_refused": "Das KI-Modell hat die Antwort abgelehnt.",
       "internal_error": "Der Assistent ist mehrmals gescheitert.",
       "refund_failed": "Eine Erstattung konnte nicht ausgezahlt werden.",
-      "staff_took_over": "Das Personal hat das Gespräch übernommen."
+      "staff_took_over": "Das Personal hat das Gespräch übernommen.",
+      "daily_limit": "Das heutige KI-Budget der Demo ist verbraucht."
     }
   },
   "approvals": {
@@ -158,6 +159,7 @@
     "CONVERSATION_NOT_WITH_STAFF": "Übernehmen Sie zuerst das Gespräch.",
     "STATUS_CHANGE_NOT_POSSIBLE": "Jemand hat dieses Gespräch bereits geändert.",
     "ALREADY_DECIDED": "Darüber wurde bereits entschieden.",
-    "APPROVAL_NOT_FOUND": "Diese Freigabe gibt es nicht mehr."
+    "APPROVAL_NOT_FOUND": "Diese Freigabe gibt es nicht mehr.",
+    "TOO_MANY_REQUESTS": "Zu viele Versuche aus Ihrem Netzwerk. Bitte warten Sie etwas und versuchen Sie es dann erneut."
   }
 }

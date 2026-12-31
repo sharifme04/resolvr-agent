@@ -1,5 +1,6 @@
 """Configuration, read from the environment or from `backend/.env`."""
 
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import Field, SecretStr
@@ -25,6 +26,12 @@ class Settings(BaseSettings):
     model: Literal["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"] = "claude-opus-5-6"
     effort: Literal["low", "medium", "high"] = "medium"
     """How much the model thinks before it answers."""
+    daily_cap_usd: Decimal = Decimal(5)
+    """BR-16: what all visitors together may spend on the model in one day (UTC)."""
+    sandboxes_per_hour: int = 10
+    """How many demo shops one network address may open."""
+    changes_per_minute: int = 60
+    """How many changes, such as messages, one network address may send."""
 
 
 class MigrationSettings(BaseSettings):

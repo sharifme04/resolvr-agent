@@ -392,7 +392,7 @@ export interface components {
          * @description Why a person has the conversation.
          * @enum {string}
          */
-        HandoverReason: "customer_asked" | "staff_task" | "unclear" | "policy_unknown" | "complaint" | "run_limit" | "model_unavailable" | "model_refused" | "internal_error" | "refund_failed" | "staff_took_over";
+        HandoverReason: "customer_asked" | "staff_task" | "unclear" | "policy_unknown" | "complaint" | "run_limit" | "model_unavailable" | "model_refused" | "internal_error" | "daily_limit" | "refund_failed" | "staff_took_over";
         /** HealthStatus */
         HealthStatus: {
             /**
@@ -949,6 +949,15 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

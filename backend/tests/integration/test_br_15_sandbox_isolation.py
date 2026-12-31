@@ -13,7 +13,13 @@ from resolvr.infrastructure.database.sandbox_transaction import sandbox_transact
 
 TENANT_TABLES = ("customers", "orders", "order_lines")
 # Tables that hold no tenant's records.
-SHARED_TABLES = {"alembic_version", "sandboxes", "fake_provider_payments", "policy_passages"}
+SHARED_TABLES = {
+    "alembic_version",
+    "daily_spend",
+    "fake_provider_payments",
+    "policy_passages",
+    "sandboxes",
+}
 
 INSERT_CUSTOMER = text(
     "INSERT INTO customers (id, sandbox_id, name, language) VALUES (:id, :sandbox_id, 'X', 'en')"
