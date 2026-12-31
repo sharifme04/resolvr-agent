@@ -107,3 +107,7 @@ spends money, and stops at `--max-cost`.
 The visitor of the demo plays both the customer and the staff. A real shop needs customer
 sign-in, staff accounts with roles and a second factor, a real payment provider, and
 backups on another machine.
+
+## Licence
+
+[MIT](LICENSE)

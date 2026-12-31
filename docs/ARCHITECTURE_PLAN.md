@@ -441,7 +441,7 @@ call them.
 
 | # | Question | Suggested | Needed by |
 |---|---|---|---|
-| 1 | Licence for the public repository | MIT | before it is public |
+| 1 | Licence for the public repository | MIT (decided 2026-12-31) | done |
 | 2 | Monthly API budget, and the daily demo cap | start with a small limit in the provider's console | M4 (budget), M7 (cap) |
 | 3 | Where the demo runs | one small VPS with Docker Compose | M7 |
 | 4 | Demo domain name | a subdomain the owner already has | M7 |
